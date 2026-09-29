@@ -1,0 +1,246 @@
+# =============================================================================
+# Janus-PA | vascular_tumor_gcau_v1 | Reference geometry parameters
+# =============================================================================
+# Sources: generateVenousNetwork3D.m, addPerivascularTumors3D.m, and the example
+# finalVersion.mlx. The parameter values used in MATLAB are preserved.
+#
+# Organization: shared grid, vessels, tumors, and intratumoral deposits.
+# Names in parentheses identify the original MATLAB fields.
+# Keys use snake_case and omit redundant prefixes within their sections.
+#
+# Conventions:
+#   *_mm       : lengths in millimeters.
+#   *_deg      : angles in degrees.
+#   *_vox      : distances in voxel units, not array indices.
+#   *_voxels   : voxel counts.
+#   *_range*   : [minimum, maximum]; uniform sampling when a value is drawn.
+#   *_fraction, *_scale*, *_decay, and exponents: dimensionless values.
+#
+# Voxel-based thresholds from the original implementation are preserved.
+# Changing the resolution requires reviewing these thresholds; no rescaling
+# is performed here. The seeds do not require matching MATLAB's random sequence
+# in Python. This file describes geometry; it contains no material properties.
+
+
+[grid]
+# Array dimensions in [Nx, Ny, Nz] order. (volumeSize)
+# The same grid is used for vessels, tumors, and deposits.
+volume_size = [128, 128, 128]
+
+# Isotropic spatial step. (voxelSizeMm)
+# Original conversion: position_mm = (MATLAB_index - 1) * voxel_size_mm.
+# With zero-based indexing: position_mm = index * voxel_size_mm.
+# No half-voxel offset is added when porting this convention.
+voxel_size_mm = 0.10
+
+
+[vessels]
+# Reference seed for vascular generation. (seed)
+# MATLAB uses seed + tree - 1, with tree numbered from 1.
+seed = 69
+
+# One normalized [x, y, z] row per root. (rootPositionFractions)
+# 0 and 1 correspond to the first and last grid positions along each axis.
+# With zero-based indexing: root_position = fraction * (volume_size - 1).
+# The number of rows determines the number of trees: one in this case.
+root_position_fractions = [[0.08, 0.50, 0.50]]
+
+# Nonzero initial directions, normalized by the generator. (rootDirections)
+# MATLAB accepts one shared row or one row per root.
+root_directions = [[1.0, 0.0, 0.0]]
+
+# Maximum allowed generation; the root belongs to generation 1.
+# (numberOfGenerations) Boundaries and minimum radii may stop branches earlier.
+number_of_generations = 6
+
+# Nominal root length and reduction factor per generation.
+# (initialLengthMm, lengthDecay)
+initial_length_mm = 3.00
+length_decay = 0.78
+
+# Standard deviation of the multiplicative length perturbation.
+# (lengthJitterFraction) MATLAB rule, with standard normal Z and generation g:
+# L = initial_length_mm * length_decay**(g - 1)
+#     * max(0.60, 1 + length_jitter_fraction * Z).
+# The lower bound 0.60 is an original algorithm constant, not a cfg field.
+length_jitter_fraction = 0.15
+
+# Root radius and minimum allowed radius for child branches.
+# (initialRadiusMm, minimumRadiusMm) The radius is constant within each segment.
+initial_radius_mm = 0.50
+minimum_radius_mm = 0.15
+
+# Exponent and split used to calculate candidate radii for child branches.
+# (murrayExponent, flowSplitRange)
+# q ~ Uniform(flow_split_range); r1 = rp*q**(1/gamma),
+# r2 = rp*(1-q)**(1/gamma). Children below the minimum radius are discarded.
+# This geometric split does not imply solving for blood flow.
+murray_exponent = 3
+flow_split_range = [0.35, 0.65]
+
+# Nominal angle relative to the parent's final direction and standard deviation
+# of its Gaussian perturbation. (branchAngleDeg, branchAngleJitterDeg)
+# MATLAB clips the resulting angle to [10, 55] degrees; it does not resample it.
+branch_angle_deg = 30.0
+branch_angle_jitter_deg = 6.0
+
+# Standard deviation of the Gaussian azimuth perturbation for each child.
+# (azimuthJitterDeg) The nominal separation between azimuths is 180 degrees.
+azimuth_jitter_deg = 12.0
+
+# Standard deviation of the Gaussian angular perturbation PER TRACING STEP.
+# (curvatureStdDeg) This does not represent curvature per unit length.
+curvature_std_deg = 1.50
+
+# Nominal integration step along the centerline. (integrationStepMm)
+# MATLAB adjusts the step to cover the target length with equal steps:
+# n = max(2, ceil(L / integration_step_mm)); step = L / n.
+integration_step_mm = 0.05
+
+# Margin used to constrain centerline positions.
+# (boundaryMarginMm) Original effective rule, in millimeters:
+# margin = max(boundary_margin_mm, segment_radius + voxel_size_mm).
+boundary_margin_mm = 0.60
+
+
+[tumors]
+# SHARED seed for placing tumors and their deposits. (seed)
+# The example sets this value. There is no independent seed in [deposits].
+seed = 2026
+
+# Number of requested tumor placements. (numberOfTumors)
+# The example requests five; five separate connected components are not guaranteed.
+number_of_tumors = 5
+
+# Eligible vascular generations, including both endpoints.
+# (minimumGeneration, maximumGeneration)
+minimum_generation = 2
+maximum_generation = 5
+
+# Minimum radius of a segment eligible to anchor a tumor.
+# (minimumVesselRadiusMm)
+minimum_vessel_radius_mm = 0.16
+
+# Approximate spacing between candidates along a centerline.
+# (candidateSpacingMm) MATLAB converts this to an integer stride between samples.
+candidate_spacing_mm = 0.25
+
+# Minimum distance BETWEEN ANCHORS on vessels, not between tumor centers
+# or tumor surfaces. (minimumAnchorDistanceMm)
+minimum_anchor_distance_mm = 1.60
+
+# TOTAL attempt limit for placing all tumors and their deposits.
+# (maximumPlacementAttempts) Rejecting a deposit rejects that entire attempt.
+# MATLAB raises an error if it cannot complete all placements.
+maximum_placement_attempts = 6000
+
+# Tumor exclusion margin relative to the array faces.
+# (boundaryMarginMm) MATLAB checks max(1, ceil(margin / step)) layers per face.
+boundary_margin_mm = 0.20
+
+# Maximum fraction of a candidate tumor allowed to overlap accepted tumors.
+# (maximumTumorOverlapFraction) Fraction = shared_voxels / candidate_voxels.
+maximum_overlap_fraction = 0.05
+
+# Offset from the nominal vessel radius to the wall point.
+# (wallOffsetVox) wall = vessel_center + (vessel_radius_vox + wall_offset_vox)*normal.
+# This is neither a physical wall thickness nor a change in the grid origin.
+wall_offset_vox = 0.50
+
+# NOMINAL radius range for each irregular tumor mass. (tumorRadiusRangeMm)
+# This is a construction scale, not the maximum radius of the final union.
+radius_range_mm = [0.60, 0.95]
+
+# Nominal center offset from the wall, expressed as a fraction of the radius.
+# (tumorCenterOffsetFraction) center = wall + fraction * radius * normal.
+center_offset_fraction = 0.65
+
+# Radius of the spheres forming the bridge between the wall and tumor center.
+# (tumorAttachmentRadiusMm)
+attachment_radius_mm = 0.20
+
+# Number of ellipsoids added to the main ellipsoid. (tumorLobules)
+lobules = 8
+
+# Random size scale of each lobule relative to the nominal radius.
+# (tumorLobuleScaleRange)
+lobule_scale_range = [0.35, 0.70]
+
+# Independent random factors for the three semiaxes of each lobule.
+# (tumorAxisScaleRange) semiaxes = radius * lobule_scale * semiaxis_factors.
+axis_scale_range = [0.75, 1.25]
+
+# Random displacement of lobule centers. (tumorJitterFraction)
+# Along each lateral axis: Uniform(-jitter_fraction*radius, +jitter_fraction*radius).
+# Along the longitudinal axis, MATLAB multiplies that amplitude by 0.65.
+jitter_fraction = 0.45
+
+# Semiaxis factors for the main ellipsoid. (tumorMainAxisScales)
+# LOCAL order: [longitudinal, lateral_u, lateral_v], not global [x, y, z].
+# The longitudinal axis follows the selected local normal toward the tumor.
+main_axis_scales = [1.15, 0.90, 0.85]
+
+# Minimum tumor voxel count after removing vessels and applying the clipping.
+# (minimumTumorVoxels)
+minimum_voxels = 200
+
+# Minimum tumor voxel count within the outer neighborhood of the vessels.
+# (minimumTumorContactVoxels) MATLAB uses a 3x3x3 neighborhood, excluding vessels.
+# This is a digital contact count, not a physical contact area.
+minimum_contact_voxels = 3
+
+
+[deposits]
+# GC-AuNP deposit regions, not individual nanoparticles.
+# One deposit is constructed per accepted tumor and clipped to its interior.
+# They share the random stream from [tumors]; it is not reset for each deposit.
+
+# Nominal radius range of the irregular mass. (GCAuNPsRadiusRangeMm)
+radius_range_mm = [0.20, 0.35]
+
+# Sampled depth of the nominal center from the wall point,
+# measured along the selected local normal. (GCAuNPsCenterDepthRangeMm)
+center_depth_range_mm = [0.12, 0.28]
+
+# Maximum allowed projection onto that normal relative to the wall point.
+# (GCAuNPsMaximumPenetrationMm) This is not minimum distance to the vessel surface.
+maximum_penetration_mm = 0.55
+
+# Radius of the sphere added near the wall to promote contact.
+# (GCAuNPsContactRadiusMm) Its original center is wall + 0.5*normal, in voxel units.
+contact_radius_mm = 0.15
+
+# Number of ellipsoids added to the main ellipsoid. (GCAuNPsLobules)
+lobules = 5
+
+# Size scale of each lobule relative to the nominal radius.
+# (GCAuNPsLobuleScaleRange)
+lobule_scale_range = [0.35, 0.70]
+
+# Random factors for their three semiaxes. (GCAuNPsAxisScaleRange)
+axis_scale_range = [0.75, 1.20]
+
+# Lobule displacement: the same geometric rule as in [tumors],
+# with lateral amplitude jitter_fraction*radius and 0.65 times that longitudinally.
+# (GCAuNPsJitterFraction)
+jitter_fraction = 0.30
+
+# Main ellipsoid factors in the local basis, longitudinal first.
+# (GCAuNPsMainAxisScales)
+main_axis_scales = [0.55, 1.10, 0.95]
+
+# Minimum voxel count after intersecting with the tumor and limiting depth.
+# (minimumGCAuNPsVoxels)
+minimum_voxels = 15
+
+# Minimum deposit voxel count within the same 3x3x3 vascular neighborhood.
+# (minimumGCAuNPsContactVoxels)
+minimum_contact_voxels = 1
+
+# Shared original rules, documented here without adding new fields:
+# - Tumors and deposits are constructed as a main ellipsoid plus its lobules.
+# - Blood is excluded from the tumor; the deposit is intersected with the tumor.
+# - Clipping allows a minimum depth of -0.5 voxel units from the wall point.
+# - Tumor depth has no upper bound; deposit depth is bounded by
+#   maximum_penetration_mm, converted to voxel units.
+# These rules must be preserved when implementing the Python generators.
