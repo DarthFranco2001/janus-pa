@@ -1,0 +1,21 @@
+# Python y entorno
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Pruebas y herramientas
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Datos privados y resultados
+data/private/
+**/data/private/
+results/
+
+# macOS
+.DS_Store
