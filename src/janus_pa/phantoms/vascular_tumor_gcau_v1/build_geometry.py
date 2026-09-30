@@ -112,6 +112,9 @@ def build_geometry(parameters_path: str | Path | None = None) -> PhantomGeometry
     with path.open("rb") as stream:
         parameters = tomllib.load(stream)
 
+    # Optical assumptions share the file but do not participate in geometry.
+    # Retain the four-table geometry snapshot and reject other unknown tables.
+    parameters.pop("optical_properties", None)
     vessel._check_keys(parameters, {"grid", "vessels", "tumors", "deposits"}, "root")
     # Reuse the current schema and reject invalid tables before allocating masks.
     vessel._parse_parameters(parameters["grid"], parameters["vessels"])

@@ -1,8 +1,8 @@
 # =============================================================================
-# Janus-PA | vascular_tumor_gcau_v1 | Reference geometry parameters
+# Janus-PA | vascular_tumor_gcau_v1 | Geometry and optical assumptions
 # =============================================================================
 # Sources: generateVenousNetwork3D.m, addPerivascularTumors3D.m, and the example
-# finalVersion.mlx. The parameter values used in MATLAB are preserved.
+# finalVersion.mlx. Geometry parameter values used in MATLAB are preserved.
 #
 # Organization: shared grid, vessels, tumors, and intratumoral deposits.
 # Names in parentheses identify the original MATLAB fields.
@@ -19,7 +19,7 @@
 # Voxel-based thresholds from the original implementation are preserved.
 # Changing the resolution requires reviewing these thresholds; no rescaling
 # is performed here. The seeds do not require matching MATLAB's random sequence
-# in Python. This file describes geometry; it contains no material properties.
+# in Python. Optical assumptions are isolated in [optical_properties].
 
 
 [grid]
@@ -244,3 +244,33 @@ minimum_contact_voxels = 1
 # - Tumor depth has no upper bound; deposit depth is bounded by
 #   maximum_penetration_mm, converted to voxel units.
 # These rules must be preserved when implementing the Python generators.
+
+
+[optical_properties]
+# Wang et al. 2010, Table 2, Patient 1: independently reconstructed background
+# and tumor composition, used directly without water/lipid renormalization.
+# adipose is the internal label for background breast tissue, not pure adipose.
+adipose_water_fraction = 0.218
+adipose_fat_fraction = 0.806
+carcinoma_water_fraction = 0.313
+carcinoma_fat_fraction = 0.663
+# Historical blood assumption: no fat term and no renormalization to one.
+blood_water_fraction = 0.80
+oxygen_saturation = 0.75
+
+# Adoption of the historical whole-blood reference: 150 kg/m^3 / 64.5 kg/mol.
+# Stored directly in canonical mol/m^3; not a concentration from Wang tissue.
+total_hemoglobin_mol_m3 = 2.3255813953488373
+
+# Effective PA-to-Hb anchoring, not measured absolute nanoparticle extinction.
+gc_anchor_wavelength_nm = 680.0
+# Baseline control default; experiments must explicitly choose eta. Historical
+# notebooks used different eta values (including 0.30 and 0.90), not one default.
+eta = 0.0
+
+# Explicit historical endpoint-polynomial extrapolation (944 nm > 900 nm).
+# Set to "error" to require every spectrum/query and anchor to remain supported.
+extrapolation = "pchip"
+
+# Ghosh g values are read from curated data, not duplicated here. The phantom
+# maps normal breast -> adipose, malignant -> carcinoma, constant beyond 632 nm.
