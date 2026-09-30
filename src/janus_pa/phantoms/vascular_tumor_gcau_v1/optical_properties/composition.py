@@ -25,7 +25,11 @@ from janus_pa.kernel.optics import (
     molar_absorption,
     reduced_to_scattering,
 )
-from janus_pa.kernel.spectra import ExtrapolationPolicy, PchipSpectrum
+from janus_pa.kernel.spectra import (
+    ExtrapolationPolicy,
+    PchipSpectrum,
+    power_law_spectrum,
+)
 
 
 def _physical(values: ArrayLike, name: str, *, anisotropy: bool = False) -> None:
@@ -63,7 +67,7 @@ class OpticalParameters:
     carcinoma_fat_fraction: float
     blood_water_fraction: float
     gc_anchor_wavelength_nm: float
-    extrapolation: ExtrapolationPolicy
+    extrapolation: ExtrapolationPolicy = "error"
 
     def __post_init__(self) -> None:
         for field in fields(self):
@@ -84,7 +88,7 @@ class OpticalParameters:
 
 
 def load_optical_parameters(path: str | Path | None = None) -> OpticalParameters:
-    """Read only [optical_properties]; missing/unknown keys are errors."""
+    """Read [optical_properties]; only the extrapolation policy is optional."""
     path = (
         Path(path)
         if path is not None
@@ -93,6 +97,39 @@ def load_optical_parameters(path: str | Path | None = None) -> OpticalParameters
     with path.open("rb") as stream:
         table = tomllib.load(stream)["optical_properties"]
     return OpticalParameters(**table)
+
+
+@dataclass(frozen=True, slots=True)
+class BreastScatteringFit:
+    """Jacques Eq. 1 fit, already SI, for a selected Peters breast entry.
+
+    The recovered samples cover 540, 700 and 900 nm. Their support is provenance,
+    not a validity guarantee or a restriction on analytic model evaluation.
+    """
+
+    a_m_inv: float
+    b: float
+    reference_wavelength_nm: float = 500.0
+
+    def __post_init__(self) -> None:
+        for name in ("a_m_inv", "b", "reference_wavelength_nm"):
+            value = getattr(self, name)
+            if np.ndim(value) != 0 or isinstance(value, (bool, np.bool_)):
+                raise ValueError(f"{name} must be a numeric scalar.")
+            _physical(value, name)
+        if self.reference_wavelength_nm <= 0:
+            raise ValueError("reference_wavelength_nm must be positive.")
+
+    @property
+    def source_sample_support_nm(self) -> tuple[float, float]:
+        """Recovered Peters subset support, never an analytic validity range."""
+        return (540.0, 900.0)
+
+    def evaluate(self, wavelengths_nm: ArrayLike) -> NDArray[np.float64]:
+        """Predict reduced scattering, including outside recovered support."""
+        return power_law_spectrum(
+            wavelengths_nm, self.a_m_inv, self.b, self.reference_wavelength_nm
+        )
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -109,8 +146,8 @@ class OpticalData:
     hbo2: PchipSpectrum
     water: PchipSpectrum
     fat: PchipSpectrum
-    adipose_reduced_scattering: PchipSpectrum
-    carcinoma_reduced_scattering: PchipSpectrum
+    adipose_reduced_scattering: BreastScatteringFit
+    carcinoma_reduced_scattering: BreastScatteringFit
     blood_scattering: PchipSpectrum
     blood_anisotropy: PchipSpectrum
     gc_normalized_pa: PchipSpectrum
@@ -120,7 +157,13 @@ class OpticalData:
     def __post_init__(self) -> None:
         for field in fields(self):
             value = getattr(self, field.name)
-            if field.name not in ("adipose_g", "carcinoma_g"):
+            if field.name in (
+                "adipose_reduced_scattering",
+                "carcinoma_reduced_scattering",
+            ):
+                if not isinstance(value, BreastScatteringFit):
+                    raise TypeError(f"{field.name} must be a BreastScatteringFit.")
+            elif field.name not in ("adipose_g", "carcinoma_g"):
                 if not isinstance(value, PchipSpectrum):
                     raise TypeError(f"{field.name} must be a PchipSpectrum.")
                 _physical(
@@ -135,12 +178,19 @@ class OpticalData:
 
     @property
     def source_support_nm(self) -> Mapping[str, tuple[float, float]]:
-        """Original spectral supports, including after explicit extrapolation."""
+        """Sample supports, not analytic-fit validity or prediction intervals."""
         return MappingProxyType(
             {
-                field.name: value.support_nm
+                field.name: (
+                    value.source_sample_support_nm
+                    if isinstance(value, BreastScatteringFit)
+                    else value.support_nm
+                )
                 for field in fields(self)
-                if isinstance(value := getattr(self, field.name), PchipSpectrum)
+                if isinstance(
+                    value := getattr(self, field.name),
+                    (PchipSpectrum, BreastScatteringFit),
+                )
             }
         )
 
@@ -169,21 +219,24 @@ def load_optical_data(data_root: str | Path | None = None) -> OpticalData:
         catalog = json.load(stream)
     tables = {table["path"]: table for table in catalog["tables"]}
 
-    def read(
-        source: str, filename: str, column: str, unit: str
-    ) -> tuple[np.ndarray, np.ndarray]:
-        relative = f"curated/{source}/{filename}.csv"
+    def read_table(relative: str, expected_units: Mapping[str, str]) -> list[dict]:
         if relative not in tables:
             raise ValueError(
                 f"Required table is absent from curated catalog: {relative}"
             )
         units = {entry["name"]: entry["unit"] for entry in tables[relative]["columns"]}
-        if units.get("wavelength_nm") != "nm" or units.get(column) != unit:
+        if any(units.get(column) != unit for column, unit in expected_units.items()):
             raise ValueError(
-                f"Noncanonical units in {relative}; expected nm and {unit}."
+                f"Noncanonical units in {relative}; expected {expected_units}."
             )
         with (domain / relative).open(newline="", encoding="utf-8") as stream:
-            rows = list(csv.DictReader(stream))
+            return list(csv.DictReader(stream))
+
+    def read(
+        source: str, filename: str, column: str, unit: str
+    ) -> tuple[np.ndarray, np.ndarray]:
+        relative = f"curated/{source}/{filename}.csv"
+        rows = read_table(relative, {"wavelength_nm": "nm", column: unit})
         x = np.array([float(row["wavelength_nm"]) for row in rows])
         y = np.array([float(row[column]) for row in rows])
         if not len(x) or not np.all(np.isfinite(x)) or np.any(x <= 0):
@@ -212,6 +265,40 @@ def load_optical_data(data_root: str | Path | None = None) -> OpticalData:
             raise ValueError("Expected one measured Ghosh anisotropy value.")
         return float(y[0])
 
+    def breast_fit(row_index: int, tissue_label: str) -> BreastScatteringFit:
+        relative = (
+            "curated/jacques_2013_tissue_review/table1_published_scattering_fits.csv"
+        )
+        rows = read_table(
+            relative,
+            {
+                "source_row_index": "1",
+                "source_tissue_label": "text",
+                "source_reference_label": "text",
+                "reference_wavelength_nm": "nm",
+                "eq1_a_m_inv": "m^-1",
+                "eq1_b": "1",
+            },
+        )
+        selected = [row for row in rows if row["source_row_index"] == str(row_index)]
+        if len(selected) != 1:
+            raise ValueError(f"Expected one Jacques Table 1 row {row_index}.")
+        row = selected[0]
+        if (
+            row["source_tissue_label"] != tissue_label
+            or row["source_reference_label"] != "Peters et al 1990"
+        ):
+            raise ValueError(
+                f"Unexpected Peters provenance for Jacques row {row_index}."
+            )
+        if float(row["reference_wavelength_nm"]) != 500.0:
+            raise ValueError("Jacques Eq. 1 requires a 500 nm reference wavelength.")
+        return BreastScatteringFit(
+            a_m_inv=float(row["eq1_a_m_inv"]),
+            b=float(row["eq1_b"]),
+            reference_wavelength_nm=float(row["reference_wavelength_nm"]),
+        )
+
     return OpticalData(
         hb=spectrum(
             "prahl_1998_hemoglobin",
@@ -237,18 +324,8 @@ def load_optical_data(data_root: str | Path | None = None) -> OpticalData:
             "absorption_coefficient_m_inv",
             "m^-1",
         ),
-        adipose_reduced_scattering=spectrum(
-            "peters_jacques_breast_scattering",
-            "adipose_reduced_scattering",
-            "reduced_scattering_coefficient_m_inv",
-            "m^-1",
-        ),
-        carcinoma_reduced_scattering=spectrum(
-            "peters_jacques_breast_scattering",
-            "carcinoma_reduced_scattering",
-            "reduced_scattering_coefficient_m_inv",
-            "m^-1",
-        ),
+        adipose_reduced_scattering=breast_fit(52, "adipose breast"),
+        carcinoma_reduced_scattering=breast_fit(50, "carcinoma breast"),
         blood_scattering=spectrum(
             "friebel_2006_blood",
             "blood_scattering",
@@ -374,12 +451,14 @@ def compose_optical_properties(
         _physical(value, "evaluated spectrum")
         return value
 
-    def tissue(mu_a: ArrayLike, reduced: PchipSpectrum, g: float) -> MaterialProperties:
-        # Preserve MATLAB order: convert the source samples, then PCHIP.
-        total = PchipSpectrum(
-            reduced.wavelengths_nm, reduced_to_scattering(reduced.values, g)
+    def tissue(
+        mu_a: ArrayLike, reduced: BreastScatteringFit, g: float
+    ) -> MaterialProperties:
+        return MaterialProperties(
+            mu_a,
+            reduced_to_scattering(reduced.evaluate(wave), g),
+            np.full(wave.shape, g),
         )
-        return MaterialProperties(mu_a, evaluate(total), np.full(wave.shape, g))
 
     water, fat = evaluate(data.water), evaluate(data.fat)
     adipose = tissue(

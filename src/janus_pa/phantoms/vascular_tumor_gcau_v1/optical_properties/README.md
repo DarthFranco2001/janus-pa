@@ -42,12 +42,13 @@ Installed packages must pass `data_root=Path(...)` pointing to the external
 `data` directory. Private data are not bundled, downloaded or reconstructed.
 The loader checks required catalog entries and canonical column units; run
 `python scripts/data_catalog.py --validate` for full catalog integrity checks.
-Callers can instead construct `OpticalData` from `PchipSpectrum` objects.
+Callers can instead construct `OpticalData` from `PchipSpectrum` objects and
+`BreastScatteringFit` parameters for the two breast regions.
 
 ## Responsibilities and historical choices
 
 Kernel modules contain only broadcasting absorption multiplication/summation,
-reduced-to-total scattering, and 1-D PCHIP. `PchipSpectrum` retains source
+reduced-to-total scattering, 1-D PCHIP, and tissue-agnostic power-law evaluation. `PchipSpectrum` retains source
 samples and `support_nm`. Its default policy raises outside that support;
 `extrapolation="pchip"` explicitly enables endpoint-polynomial extrapolation.
 No unit conversions occur in this pipeline. Wavelengths are nm, coefficients
@@ -57,8 +58,8 @@ Active phantom composition:
 
 | Region | Absorption | Scattering and anisotropy |
 | --- | --- | --- |
-| Background breast tissue (`adipose`) | 0.218 water + 0.806 fat | Peters/Jacques reduced samples converted with Ghosh normal g, then PCHIP |
-| Tumor (`carcinoma`) | 0.313 water + 0.663 fat | Peters/Jacques reduced samples converted with Ghosh malignant g, then PCHIP |
+| Background breast tissue (`adipose`) | 0.218 water + 0.806 fat | Jacques Eq. 1, Peters adipose fit; converted to total scattering with Ghosh normal g |
+| Tumor (`carcinoma`) | 0.313 water + 0.663 fat | Jacques Eq. 1, Peters carcinoma fit; converted to total scattering with Ghosh malignant g |
 | Blood | Nominal venous whole blood: (1-sO2) C_tHb kappa_Hb + sO2 C_tHb kappa_HbO2 + f_w_blood mu_a_water; sO2=0.75, C_tHb=150/64.5 mol/m^3, f_w_blood=0.80 | Separately sourced Friebel mu_s directly; PCHIP g after averaging duplicate wavelengths |
 | Deposition within carcinoma | Carcinoma + eta C_tHb kappa_GC_eff | Exactly carcinoma mu_s and g |
 
@@ -105,7 +106,8 @@ describe the exact same physical sample. Friebel-derived scattering/g remain
 unchanged; no oxygenation or hematocrit adjustment is inferred from the nominal
 absorption composition.
 
-`parameters.toml` also contains the GC anchor 680 nm and extrapolation policy.
+`parameters.toml` also contains the GC anchor 680 nm. Tabulated source spectra
+default to `extrapolation="error"` in `OpticalParameters`.
 `eta` is an experimental input and is absent from both this table and
 `OpticalParameters`. It is a required keyword-only argument of
 `compose_optical_properties`, with no default: pass `eta=0.0` deliberately for
@@ -113,18 +115,69 @@ the control. It must be a finite real numeric scalar in [0, 1]; booleans are
 rejected. Each returned `PhantomOpticalProperties` retains the supplied loading
 factor in `properties.eta`, alongside the phantom parameter snapshot.
 
-Ghosh's source values (normal 0.88, malignant 0.96) are loaded from the catalog.
-Mapping normal to adipose and malignant to carcinoma, and holding them constant
-beyond the measured 632 nm, are phantom assumptions. They are not duplicated as
-configurable numerical defaults. The same applies to pairing these values with
-the Peters/Jacques samples; analytic Jacques Eq. 1/2 are not evaluated.
+## Breast reduced scattering: published Jacques/Peters fit
 
-The checked-in phantom explicitly chooses `extrapolation="pchip"` for historical
-behavior at 944 nm, beyond the 900 nm breast scattering support. The composition
-retains each spectrum's original support and the parameter snapshot. Set the
-policy to `"error"` to reject any unsupported spectral query, including the GC
-anchor. Extrapolation never clips negative coefficients or invalid g; physical
-validation rejects them. Ghosh's constant mapping is a separate model assumption.
+The phantom uses [Jacques 2013 Eq. 1](https://omlc.org/news/dec14/Jacques_PMB2013/index.html):
+
+```text
+mu_s_prime(lambda) = a * (lambda / 500 nm)**(-b)
+mu_s(lambda) = mu_s_prime(lambda) / (1 - g)
+```
+
+The loader selects the specific Peters-attributed Table 1 entries from
+`jacques_2013_tissue_review/table1_published_scattering_fits.csv`, checking
+`source_row_index`, `source_tissue_label` and `source_reference_label`:
+
+| Phantom region | Table 1 row | Source tissue label | Source reference label | Published rounded a (cm^-1) | Published rounded b |
+| --- | ---: | --- | --- | ---: | ---: |
+| Background (`adipose`) | 52 | adipose breast | Peters et al 1990 | 10.6 | 0.520 |
+| Carcinoma | 50 | carcinoma breast | Peters et al 1990 | 20.7 | 1.487 |
+
+Runtime evaluation reads the full-precision curated fields `eq1_a_m_inv`,
+`eq1_b`, and `reference_wavelength_nm` (500 nm). The amplitude is already in
+canonical m^-1: no additional factor of 100 is applied. The rounded values
+above identify the entries; they are not runtime constants. These are individual
+fits preserved from the distributor's Table 1 MAT file, not the grouped breast
+means of Table 2. No new fit is estimated, and Eq. 2 is not used. See the
+[Jacques catalog provenance](../../../../../data/optical_properties/sources/jacques_2013_tissue_review/metadata.toml)
+and the [Peters subset provenance](../../../../../data/optical_properties/sources/peters_jacques_breast_scattering/metadata.toml).
+
+The original recovered samples at **540, 700 and 900 nm** remain in `data/`
+and are no longer loaded for runtime breast composition. `BreastScatteringFit`
+retains their fixed `(540, 900)` interval as `source_sample_support_nm`; the
+same interval appears under each breast entry in `properties.source_support_nm`.
+This metadata describes the recovered sample support, not an analytic validity
+interval. In particular, evaluation at **944 nm is an extrapolated model
+prediction beyond that support**. The analytic equation does not establish
+unlimited spectral validity, and its evaluation is independent of the tabulated
+source extrapolation policy.
+
+Ghosh's source values (normal 0.88, malignant 0.96) are loaded unchanged from the
+catalog. Normal breast maps to internal background/adipose and malignant breast
+to carcinoma. Each is held constant with wavelength beyond the measured 632 nm.
+This remains a separate phantom assumption when converting reduced to total
+scattering. Xu is not used.
+
+### Tabulated source support
+
+The local curated spectra cover both 810 and 944 nm, and Hb and GC cover the
+680 nm anchor. No active tabulated source needs PCHIP extrapolation for this pair:
+
+| Source | Sample support (nm; endpoints shown approximately) |
+| --- | --- |
+| Hb / HbO2 | 250–1000 |
+| Water | 200–200000 |
+| Fat | 428.905–1097.92 |
+| Friebel total scattering | 263.282–1090.212 |
+| Friebel anisotropy | 263.232–1083.828 |
+| GC normalized PA | 680–970 |
+
+The historical `extrapolation="pchip"` setting is therefore removed from
+`parameters.toml`. The default `"error"` policy rejects tabulated queries or
+anchors outside their source support. An explicit `OpticalParameters` override
+can still permit PCHIP endpoint-polynomial extrapolation; physical validation
+continues to reject negative coefficients and invalid g. The original sample
+supports and parameter snapshot remain available in the composed result.
 
 ## Effective GC loading and planned experiment
 
@@ -178,7 +231,7 @@ column units are checked against that directory's `catalog.json`.
 | `prahl_1998_hemoglobin` | `hb_molar_absorption.csv`, `hbo2_molar_absorption.csv` |
 | `hale_querry_1973_water` | `water_absorption.csv` |
 | `van_veen_2004_fat` | `fat_absorption.csv` |
-| `peters_jacques_breast_scattering` | `adipose_reduced_scattering.csv`, `carcinoma_reduced_scattering.csv` |
+| `jacques_2013_tissue_review` | `table1_published_scattering_fits.csv` (Peters rows 52 and 50, Eq. 1 fields) |
 | `ghosh_2001_breast_anisotropy` | `normal_breast_anisotropy.csv`, `malignant_breast_anisotropy.csv` |
 | `friebel_2006_blood` | `blood_scattering.csv`, `blood_anisotropy.csv` |
 | `dumani_2017_gcau` | `pa_normalized.csv` |
@@ -199,11 +252,13 @@ input. Historical derived optical files are also not used as inputs.
 - Friebel digitized curve identity remains unresolved. The published conditions
   include oxygenation >99%; scattering/g are used unchanged despite phantom
   sO2=0.75. No oxygenation or hematocrit adjustment is inferred.
-- Ghosh constant mappings and Peters/Jacques extrapolation must be accepted for
-  the experiment; changing to analytic fits is a separate model decision.
+- The Jacques Eq. 1 model is selected for the specific Peters entries. Its
+  applicability outside recovered sample support and the separate Ghosh
+  constant-g assumption remain scientific limits of the experiment.
 - Recovered Hb, water and fat sources do not establish exact identity with all
   historical MATLAB input files. No bit-for-bit numerical agreement is claimed.
-- Supplied wavelengths are evaluated directly from the source PCHIP curves.
+- Tabulated spectra are evaluated directly from their PCHIP curves; breast
+  reduced scattering is evaluated directly from the analytic fit.
   The historical 1 nm intermediate grid belonged to wavelength selection and
   is not recreated. Historical integer-nm selections sample the same curves;
   fractional-nm queries may differ from double interpolation via that grid.

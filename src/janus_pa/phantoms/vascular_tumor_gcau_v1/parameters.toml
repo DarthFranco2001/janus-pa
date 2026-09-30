@@ -271,9 +271,8 @@ total_hemoglobin_mol_m3 = 2.3255813953488373
 # Effective PA-to-Hb anchoring, not measured absolute nanoparticle extinction.
 gc_anchor_wavelength_nm = 680.0
 
-# Explicit historical endpoint-polynomial extrapolation (944 nm > 900 nm).
-# Set to "error" to require every spectrum/query and anchor to remain supported.
-extrapolation = "pchip"
+# Tabulated spectra default to error outside their sample support.
+# Breast scattering uses the analytic Jacques/Peters Eq. 1 fit; see optical README.
 
 # Ghosh g values are read from curated data, not duplicated here. The phantom
 # maps normal breast -> adipose, malignant -> carcinoma, constant beyond 632 nm.

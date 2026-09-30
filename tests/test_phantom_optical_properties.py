@@ -13,6 +13,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 
 from janus_pa.kernel.spectra import PchipSpectrum
 from janus_pa.phantoms.vascular_tumor_gcau_v1.optical_properties import (
+    BreastScatteringFit,
     MaterialProperties,
     OpticalData,
     build_optical_maps,
@@ -37,8 +38,8 @@ def data():
         hbo2=spectrum([30, 40, 50]),
         water=spectrum([2, 4, 6]),
         fat=spectrum([6, 8, 10]),
-        adipose_reduced_scattering=spectrum([100, 120, 140]),
-        carcinoma_reduced_scattering=spectrum([200, 240, 280]),
+        adipose_reduced_scattering=BreastScatteringFit(1000.125, 0.5),
+        carcinoma_reduced_scattering=BreastScatteringFit(2000.375, 1.5),
         blood_scattering=spectrum([1000, 1200, 1400]),
         blood_anisotropy=spectrum([0.7, 0.75, 0.8]),
         gc_normalized_pa=spectrum([0.5, 1, 0.25]),
@@ -75,8 +76,8 @@ def test_composition_known_wavelength_independent_expected(data, parameters):
     assert_allclose(result.adipose.mu_a, 0.218 * 4 + 0.806 * 8)
     assert_allclose(result.carcinoma.mu_a, 0.313 * 4 + 0.663 * 8)
     assert_allclose(result.blood.mu_a, total_hb * (0.25 * 20 + 0.75 * 40) + 0.8 * 4)
-    assert_allclose(result.adipose.mu_s, 600)
-    assert_allclose(result.carcinoma.mu_s, 2400)
+    assert_allclose(result.adipose.mu_s, 1000.125 * (680 / 500) ** -0.5 / 0.2)
+    assert_allclose(result.carcinoma.mu_s, 2000.375 * (680 / 500) ** -1.5 / 0.1)
     assert_allclose(result.blood.mu_s, 1200)  # No reduced-to-total conversion.
     assert_allclose(result.blood.g, 0.75)
     assert_allclose(result.gc_mu_a, 0.3 * total_hb * 20)
@@ -166,8 +167,10 @@ def test_policy_and_retained_support(data, parameters):
         )
     # A constant synthetic PA shape avoids unphysical polynomial extrapolation.
     data = replace(data, gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 1, 1]))
-    result = compose_optical_properties(944, data, parameters, eta=0.3)
-    assert result.source_support_nm["adipose_reduced_scattering"] == (600, 900)
+    result = compose_optical_properties(
+        944, data, replace(parameters, extrapolation="pchip"), eta=0.3
+    )
+    assert result.source_support_nm["adipose_reduced_scattering"] == (540, 900)
     assert result.parameters.extrapolation == "pchip"
     with pytest.raises(TypeError):
         result.source_support_nm["hb"] = (0, 1000)
@@ -188,7 +191,9 @@ def test_invalid_source_type_and_extrapolated_g(data, parameters):
         gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 1, 1]),
     )
     with pytest.raises(ValueError, match="0 <= g < 1"):
-        compose_optical_properties(944, data, parameters, eta=0.3)
+        compose_optical_properties(
+            944, data, replace(parameters, extrapolation="pchip"), eta=0.3
+        )
 
 
 @pytest.mark.parametrize("query", [[], [[680]], np.nan, 0])
@@ -350,20 +355,6 @@ def catalog_root(tmp_path):
             [8, 10],
         ),
         (
-            "peters_jacques_breast_scattering",
-            "adipose_reduced_scattering",
-            "reduced_scattering_coefficient_m_inv",
-            "m^-1",
-            [120, 140],
-        ),
-        (
-            "peters_jacques_breast_scattering",
-            "carcinoma_reduced_scattering",
-            "reduced_scattering_coefficient_m_inv",
-            "m^-1",
-            [240, 280],
-        ),
-        (
             "friebel_2006_blood",
             "blood_scattering",
             "scattering_coefficient_m_inv",
@@ -399,7 +390,7 @@ def catalog_root(tmp_path):
         relative = f"curated/{source}/{name}.csv"
         path = domain / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        waves = {1: [632], 2: [680, 900], 3: [680, 680, 900]}[len(values)]
+        waves = {1: [632], 2: [680, 1000], 3: [680, 680, 1000]}[len(values)]
         with path.open("w", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["wavelength_nm", column])
@@ -413,6 +404,34 @@ def catalog_root(tmp_path):
                 ],
             }
         )
+    # Invented SI fits, including an unrelated entry; no breast sample CSVs.
+    relative = "curated/jacques_2013_tissue_review/table1_published_scattering_fits.csv"
+    path = domain / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    columns = {
+        "source_row_index": "1",
+        "source_tissue_label": "text",
+        "source_reference_label": "text",
+        "reference_wavelength_nm": "nm",
+        "eq1_a_m_inv": "m^-1",
+        "eq1_b": "1",
+    }
+    with path.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows(
+            [
+                [1, "breast", "grouped mean", 500, 9000, 3],
+                [50, "carcinoma breast", "Peters et al 1990", 500, 2000.375, 1.5],
+                [52, "adipose breast", "Peters et al 1990", 500, 1000.125, 0.5],
+            ]
+        )
+    tables.append(
+        {
+            "path": relative,
+            "columns": [{"name": name, "unit": unit} for name, unit in columns.items()],
+        }
+    )
     (domain / "curated/catalog.json").write_text(json.dumps({"tables": tables}))
     return tmp_path
 
@@ -478,3 +497,123 @@ def test_geometry_accepts_optical_table_without_changing_geometry(
         "deposits",
         "optical_properties",
     }
+
+
+def test_analytic_breast_fit_si_support_and_944(catalog_root, parameters):
+    data = load_optical_data(catalog_root)
+    assert parameters.extrapolation == "error"
+    wave = np.array([680.0, 810.0, 944.0])
+    result = compose_optical_properties(wave, data, parameters, eta=0.3)
+    for name, amplitude, exponent, g in (
+        ("adipose", 1000.125, 0.5, 0.8),
+        ("carcinoma", 2000.375, 1.5, 0.9),
+    ):
+        fit = getattr(data, f"{name}_reduced_scattering")
+        assert fit.a_m_inv == amplitude  # Already SI; no second factor of 100.
+        assert fit.evaluate(500) == amplitude
+        expected = amplitude * np.exp(-exponent * np.log(wave / 500))
+        assert_allclose(fit.evaluate(wave), expected, rtol=1e-14)
+        assert_allclose(getattr(result, name).mu_s, expected / (1 - g), rtol=1e-14)
+        assert_array_equal(getattr(result, name).g, np.full(3, g))
+        assert result.source_support_nm[f"{name}_reduced_scattering"] == (540, 900)
+        assert wave[-1] > fit.source_sample_support_nm[1]
+    # With two samples PCHIP is linear: independent Friebel/GC regression.
+    fraction = (wave - 680) / (1000 - 680)
+    assert_allclose(result.blood.mu_s, 1200 + 200 * fraction)
+    assert_allclose(result.blood.g, 0.7 + 0.2 * fraction)
+    assert_allclose(result.gc_mu_a, 0.3 * (150 / 64.5) * 20 * (1 - 0.75 * fraction))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "hb",
+        "hbo2",
+        "water",
+        "fat",
+        "blood_scattering",
+        "blood_anisotropy",
+        "gc_normalized_pa",
+    ],
+)
+def test_each_source_still_rejects_unsupported_queries(
+    catalog_root, parameters, source
+):
+    data = load_optical_data(catalog_root)
+    shortened = PchipSpectrum([680, 900], getattr(data, source).values)
+    with pytest.raises(ValueError, match="support"):
+        compose_optical_properties(
+            944, replace(data, **{source: shortened}), parameters, eta=0.3
+        )
+
+
+@pytest.mark.parametrize("source", ["hb", "gc_normalized_pa"])
+def test_anchor_requires_source_support(catalog_root, parameters, source):
+    data = load_optical_data(catalog_root)
+    shifted = PchipSpectrum([700, 1000], getattr(data, source).values)
+    with pytest.raises(ValueError, match="support"):
+        compose_optical_properties(
+            810, replace(data, **{source: shifted}), parameters, eta=0.3
+        )
+
+
+@pytest.mark.parametrize(
+    "column,unit",
+    [("eq1_a_m_inv", "cm^-1"), ("eq1_b", "nm"), ("reference_wavelength_nm", "m")],
+)
+def test_fit_catalog_requires_canonical_units(catalog_root, column, unit):
+    path = catalog_root / "optical_properties/curated/catalog.json"
+    catalog = json.loads(path.read_text())
+    table = catalog["tables"][-1]
+    next(entry for entry in table["columns"] if entry["name"] == column)["unit"] = unit
+    path.write_text(json.dumps(catalog))
+    with pytest.raises(ValueError, match="Noncanonical"):
+        load_optical_data(catalog_root)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing",
+        "duplicate",
+        "label",
+        "reference",
+        "amplitude",
+        "exponent",
+        "wavelength",
+    ],
+)
+def test_fit_catalog_rejects_wrong_entry_or_invalid_parameters(catalog_root, change):
+    path = (
+        catalog_root
+        / "optical_properties/curated/jacques_2013_tissue_review/table1_published_scattering_fits.csv"
+    )
+    with path.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames
+        rows = list(reader)
+    row = rows[-1]
+    if change == "missing":
+        rows.pop()
+    elif change == "duplicate":
+        rows.append(row.copy())
+    else:
+        column, value = {
+            "label": ("source_tissue_label", "glandular breast"),
+            "reference": ("source_reference_label", "another author"),
+            "amplitude": ("eq1_a_m_inv", "nan"),
+            "exponent": ("eq1_b", ""),
+            "wavelength": ("reference_wavelength_nm", "600"),
+        }[change]
+        row[column] = value
+    with path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError):
+        load_optical_data(catalog_root)
+
+
+def test_breast_samples_cannot_replace_analytic_fit(data):
+    with pytest.raises(TypeError, match="BreastScatteringFit"):
+        replace(data, adipose_reduced_scattering=PchipSpectrum([540, 900], [100, 200]))

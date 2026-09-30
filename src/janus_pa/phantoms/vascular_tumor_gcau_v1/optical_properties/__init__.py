@@ -1,6 +1,7 @@
 """Curated inputs -> effective phantom composition -> optical voxel maps."""
 
 from .composition import (
+    BreastScatteringFit,
     MaterialProperties,
     OpticalData,
     OpticalParameters,
@@ -12,6 +13,7 @@ from .composition import (
 from .maps import OpticalMaps, build_optical_maps
 
 __all__ = [
+    "BreastScatteringFit",
     "MaterialProperties",
     "OpticalData",
     "OpticalMaps",
