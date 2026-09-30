@@ -6,7 +6,7 @@ A secondary compilation of decadic molar extinction spectra for deoxygenated and
 
 ## Evidence and use
 
-The original recovered-file and rights audit remains the evidence basis; this update does not claim a new primary-publication review.
+The recovered-file rights audit remains unchanged. The OMLC introductory conversion notes were checked for the reference molar mass and whole-blood concentration; this is distributor evidence, not a new primary experiment.
 
 ## Interpretation
 
@@ -42,3 +42,7 @@ Exact SHA-256 identities, byte counts, shared storage paths and file-specific ri
 ## Publication boundary
 
 Originals, extracted tables and numerical model artifacts stay in ignored local layers. Authored provenance can be versioned. Scientific verification does not change the earlier rights decision; uncertain permission does not mean a proven prohibition.
+
+## Supporting context
+
+- OMLC uses reference Hb molar mass 64,500 g/mol and nominal 150 g Hb/L of whole blood. Adopting that concentration is a model choice; do not multiply an already whole-blood concentration by hematocrit again.

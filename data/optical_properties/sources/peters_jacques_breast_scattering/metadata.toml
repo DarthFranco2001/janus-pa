@@ -7,7 +7,7 @@ summary = "Two three-point breast reduced-scattering entries attributed to Peter
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
 evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["The MAT identifies Peters et al 1990 as the reference for both selected entries. They must not be attributed to Ghosh.", "Jacques combines tabulated and digitized sources without identifying the method for these individual entries; digitized remains unknown.", "The recovered support is 540–900 nm, despite the broader range of the Peters study. Evaluation at 944 nm extrapolates the three recovered points.", "The abafm fields contain fitted model parameters and are not additional measured spectral samples.", "mu_s = mu_s_prime / (1 - g) is a model derivation using separately sourced anisotropy. Preserve the Peters/Jacques and Ghosh provenance independently.", "The full compilation is cataloged under jacques_2013_tissue_review. Peters identifiers and selected CSV paths remain stable; the original MAT is stored only once."]
+caveats = ["The MAT identifies Peters et al 1990 as the reference for both selected entries. They must not be attributed to Ghosh.", "Jacques combines tabulated and digitized sources without identifying the method for these individual entries; digitized remains unknown.", "The recovered support is 540–900 nm, despite the broader range of the Peters study. Evaluation at 944 nm extrapolates the three recovered points.", "The abafm fields contain fitted model parameters and are not additional measured spectral samples.", "mu_s = mu_s_prime / (1 - g) is a model derivation using separately sourced anisotropy. Preserve the Peters/Jacques and Ghosh provenance independently.", "The full compilation is cataloged under jacques_2013_tissue_review. Peters identifiers and selected CSV paths remain stable; the original MAT is stored only once.", "Both published scattering fits and full MAT precision remain preserved. Analytic fits are alternatives to historical PCHIP, not automatic corrections; evaluation outside source sample support is a model prediction/extrapolation. No default selected or fit evaluated in this update."]
 unresolved = ["Identify the exact primary table or figure and extraction method for all six selected points.", "Verify specimen conditions for the selected entries.", "Resolve MAT redistribution permission and separately assess the selected numerical subset."]
 catalog_updated_date = "2026-09-30"
 
@@ -129,3 +129,8 @@ implementation_status = "Private source copies, curated tables and historical de
 source_id = "jacques_2013_tissue_review"
 relation = "parent_source"
 metadata_path = "data/optical_properties/sources/jacques_2013_tissue_review/metadata.toml"
+
+[[relationships]]
+source_id = "xu_2017_pprm_breast"
+relation = "candidate_using_Peters_data_with_distinct_fitted_predictions"
+metadata_path = "data/optical_properties/sources/xu_2017_pprm_breast/metadata.toml"

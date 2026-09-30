@@ -6,7 +6,7 @@ audit_date = "2026-09-30"
 summary = "Published reconstructed patient-region composition, kept separate from historical phantom mixture choices."
 evidence_basis = "Primary publication and/or distributor checked on 2026-09-30; individual evidence records distinguish user accounts and model choices."
 evidence_limit = "Scientific checks do not establish redistribution permission. Earlier conversations are not independent evidence."
-caveats = ["These are reconstructed patient-region properties, not universal physiological constants or pure component spectra.", "Preserve independent reported means and SD without enforcing concentration sums or water/lipid closure.", "The historical water/fat choices were attributed to Wang by the explicit user account. Numerical similarity is not evidence of an exact normalization or rounding procedure."]
+caveats = ["These are reconstructed patient-region properties, not universal physiological constants or pure component spectra.", "Preserve independent reported means and SD without enforcing concentration sums or water/lipid closure.", "The historical water/fat choices were attributed to Wang by the explicit user account. Numerical similarity is not evidence of an exact normalization or rounding procedure.", "Normalizing water and lipid imposes a two-component approximation; it is not automatically more accurate. Curated means and uncertainties remain unnormalized.", "Table 2 also reports hemoglobin. Using only its water/lipid fractions does not reproduce the complete reported composition."]
 unresolved = ["The exact historical normalization/rounding procedure is not established; model choices are recorded separately.", "Any future redistribution requires separate review."]
 
 [[references]]

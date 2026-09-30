@@ -1,0 +1,94 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "bosschaart_2014_whole_blood"
+title = "Whole-blood optical properties and composition context"
+audit_date = "2026-09-30"
+summary = "Review and theoretical blood-optics reference, shared with the composition registry."
+evidence_basis = "Primary publication evidence identified by claim locators and verification records."
+evidence_limit = "No numerical tables imported; source checks do not authorize model adoption or redistribution."
+caveats = ["Supporting reference only; no change to active Janus-PA models or parameters."]
+unresolved = ["Future quantitative use must review column-specific coverage and the related correction (DOI 10.1007/s10103-021-03361-7). No appendix imported."]
+files = []
+datasets = []
+
+[[references]]
+id = "bosschaart_2014_whole_blood"
+role = "primary_publication"
+citation = "N. Bosschaart, G. J. Edelman, M. C. G. Aalders, T. G. van Leeuwen and D. J. Faber. A literature review and novel theoretical approach on the optical properties of whole blood. Lasers in Medical Science 29, 453–479 (2014; online 2013)."
+doi = "10.1007/s10103-013-1446-7"
+canonical_url = "https://doi.org/10.1007/s10103-013-1446-7"
+publisher = "Springer"
+access_url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3953607/"
+
+[[references]]
+id = "bosschaart_correction"
+role = "related_correction"
+citation = "Bosschaart et al. Correction to: A literature review and novel theoretical approach on the optical properties of whole blood. Lasers in Medical Science 37, 691 (2022; online 2021)."
+doi = "10.1007/s10103-021-03361-7"
+canonical_url = "https://doi.org/10.1007/s10103-021-03361-7"
+publisher = "Springer"
+verification_scope = "Related correction identified; no corrected equation implemented."
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[publication_policy]
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+scope = "Third-party originals and extracted datasets; none imported by this update."
+rationale = "Conservative repository decision, not a legal conclusion or a new rights audit."
+
+[processing_policy]
+raw_is_immutable = true
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Reference registered only; no implementation, digitization, ingestion or spectral evaluation."
+
+[[claims]]
+evidence_kind = "published_model_and_reference_values"
+locator = "Part I, compiled absorption spectrum, Eq. (2) and following paragraph; reference 7"
+statement = "f_water_blood = (1 - hematocrit) * f_water_plasma + hematocrit * f_water_RBC, with hematocrit as a fraction. Plasma 0.90 and RBC 0.66 are reference inputs attributed to Roggan et al. (1999), DOI 10.1117/1.429919; that underlying attribution was not independently checked."
+
+[[claims]]
+evidence_kind = "Janus_PA_explanatory_calculation"
+locator = "Substitution into Eq. (2); historical Hct input 0.421"
+statement = "(1 - 0.421) * 0.90 + 0.421 * 0.66 = 0.79896. Calculated context for historical 0.80, not measured precision or a parameter update."
+
+[[claims]]
+evidence_kind = "reported_physiological_context"
+locator = "Introduction, Optical properties of blood; reference 19"
+statement = "Approximately 75% venous saturation is nominal context, attributed to Boulpaep (2009), Blood, chapter 18; it is not universal or tumor-specific."
+
+[[claims]]
+evidence_kind = "compilation_versus_theoretical_prediction"
+locator = "Part III summary and Appendix preamble/tables"
+statement = "Tables distinguish compiled absorption/scattering/anisotropy from Kramers–Kronig/Percus–Yevick scattering predictions. Reference Hct is 45%; compiled absorption is scaled to 150 g Hb/L. Appendix spans 250–2500 nm with column-dependent coverage; oxygenated >98% and deoxygenated 0% conditions are distinguished."
+
+[[claims]]
+evidence_kind = "material_applicability"
+locator = "Part I compilation discussion; relationship to Friebel preparation"
+statement = "Whole blood and washed erythrocytes in saline/buffer are different materials."
+
+[[verification]]
+kind = "primary_publication_text"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3953607/"
+locator = "Part I, compiled absorption spectrum, Eq. (2) and following paragraph; reference 7; Substitution into Eq. (2); historical Hct input 0.421; Introduction, Optical properties of blood; reference 19; Part III summary and Appendix preamble/tables; Part I compilation discussion; relationship to Friebel preparation"
+checked_date = "2026-09-30"
+
+[[relationships]]
+source_id = "friebel_2006_blood"
+relation = "different_preparation_context"
+metadata_path = "data/optical_properties/sources/friebel_2006_blood/metadata.toml"
+
+[[relationships]]
+source_id = "meinke_2007_hematocrit_model"
+relation = "hematocrit_model_context"
+metadata_path = "data/optical_properties/sources/meinke_2007_hematocrit_model/metadata.toml"
+
+[[relationships]]
+source_id = "prahl_1998_hemoglobin"
+relation = "hemoglobin_convention_context"
+metadata_path = "data/optical_properties/sources/prahl_1998_hemoglobin/metadata.toml"

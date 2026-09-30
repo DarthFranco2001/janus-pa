@@ -52,3 +52,7 @@ Exact SHA-256 identities, byte counts, shared storage paths and file-specific ri
 ## Publication boundary
 
 Originals, extracted tables and numerical model artifacts stay in ignored local layers. Authored provenance can be versioned. Scientific verification does not change the earlier rights decision; uncertain permission does not mean a proven prohibition.
+
+## Supporting context
+
+- Both published scattering fits and full MAT precision remain preserved. Analytic fits are alternatives to historical PCHIP, not automatic corrections; evaluation outside source sample support is a model prediction/extrapolation. No default selected or fit evaluated in this update.

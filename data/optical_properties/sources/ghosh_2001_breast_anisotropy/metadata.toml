@@ -128,3 +128,8 @@ url = "https://www.researchgate.net/publication/5495446_Measurement_of_optical_t
 locator = "Introduction, p.176: goniometric measurement at 632 nm"
 checked_date = "2026-09-30"
 scope = "Primary paper excerpt, not community commentary; no claim of complete full-text review."
+
+[[relationships]]
+source_id = "xu_2017_pprm_breast"
+relation = "future_candidate_not_approved_replacement"
+metadata_path = "data/optical_properties/sources/xu_2017_pprm_breast/metadata.toml"

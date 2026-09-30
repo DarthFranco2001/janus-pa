@@ -11,6 +11,11 @@ Public registry of authored provenance; originals and numeric datasets remain pr
 - [prahl_1998_hemoglobin](prahl_1998_hemoglobin/README.md)
 - [van_veen_2004_fat](van_veen_2004_fat/README.md)
 
+- [bosschaart_2014_whole_blood](bosschaart_2014_whole_blood/README.md)
+- [friebel_2009_oxygenation](friebel_2009_oxygenation/README.md)
+- [meinke_2007_hematocrit_model](meinke_2007_hematocrit_model/README.md)
+- [xu_2017_pprm_breast](xu_2017_pprm_breast/README.md)
+
 [Catalog conventions](../../README.md)
 
 ## Publication policy

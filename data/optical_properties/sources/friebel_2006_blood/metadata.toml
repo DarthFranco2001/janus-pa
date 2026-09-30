@@ -187,3 +187,18 @@ access_note = "Primary article text viewed through an author/publication mirror;
 kind = "explicit_user_clarification"
 locator = "Latest Janus-PA provenance cleanup request"
 scope = "Manual digitization from Figure 6 and mm^-1 scattering units confirmed; exact CSV-to-curve identity explicitly left unresolved."
+
+[[relationships]]
+source_id = "friebel_2009_oxygenation"
+relation = "oxygenation_comparison_not_curve_identification"
+metadata_path = "data/optical_properties/sources/friebel_2009_oxygenation/metadata.toml"
+
+[[relationships]]
+source_id = "meinke_2007_hematocrit_model"
+relation = "future_hematocrit_model"
+metadata_path = "data/optical_properties/sources/meinke_2007_hematocrit_model/metadata.toml"
+
+[[relationships]]
+source_id = "bosschaart_2014_whole_blood"
+relation = "whole_blood_composition_context"
+metadata_path = "data/optical_properties/sources/bosschaart_2014_whole_blood/metadata.toml"

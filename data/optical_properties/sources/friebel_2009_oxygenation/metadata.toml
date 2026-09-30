@@ -1,0 +1,80 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "friebel_2009_oxygenation"
+title = "Oxygenation sensitivity of erythrocyte scattering"
+audit_date = "2026-09-30"
+summary = "Experimental oxygenation comparison; applicability to historical digitizations remains separate."
+evidence_basis = "Primary publication evidence identified by claim locators and verification records."
+evidence_limit = "No numerical tables imported; source checks do not authorize model adoption or redistribution."
+caveats = ["Supporting reference only; no change to active Janus-PA models or parameters."]
+unresolved = ["Accessed publisher transcription Section 2.1 says Hct 32.2%, unlike abstract/captions 33.2%; verify the original typeset value before quantitative reuse.", "This paper neither identifies the 2006 CSV curves nor establishes interchangeability of the two preparations."]
+files = []
+datasets = []
+
+[[references]]
+id = "friebel_2009_oxygenation"
+role = "primary_publication"
+citation = "M. Friebel, J. Helfmann, U. Netz and M. Meinke. Influence of oxygen saturation on the optical scattering properties of human red blood cells in the spectral range 250 to 2000 nm. Journal of Biomedical Optics 14(3), 034001 (2009)."
+doi = "10.1117/1.3127200"
+canonical_url = "https://doi.org/10.1117/1.3127200"
+publisher = "SPIE"
+access_url = "https://pubmed.ncbi.nlm.nih.gov/19566295/"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[publication_policy]
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+scope = "Third-party originals and extracted datasets; none imported by this update."
+rationale = "Conservative repository decision, not a legal conclusion or a new rights audit."
+
+[processing_policy]
+raw_is_immutable = true
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Reference registered only; no implementation, digitization, ingestion or spectral evaluation."
+
+[[claims]]
+evidence_kind = "experimental_conditions"
+locator = "Abstract; Section 2.1; Figures 1–4"
+statement = "Oxygenation 0% versus 100%, 250–2000 nm; nominal Hct 33.2% in abstract and captions. Washed RBCs in isotonic phosphate buffer (300 mosmol/L, pH 7.4); wall shear rate 600 s^-1."
+
+[[claims]]
+evidence_kind = "study_specific_result"
+locator = "Section 4.1, p. 034001-4; Figure 2"
+statement = "Oxygenation effects on mu_s are strongest in the visible region. Deoxygenation decreases mu_s approximately 2% at 700–850 nm; the text also calls differences nonsignificant above approximately 750–800 nm. These overlapping, approximate descriptions are not universal bounds."
+
+[[claims]]
+evidence_kind = "study_specific_result"
+locator = "Section 3.3 and Figure 3, pp. 034001-3–4"
+statement = "Oxygenated and deoxygenated g spectra agree above 600 nm; this does not make g independent of wavelength."
+
+[[claims]]
+evidence_kind = "inferred_optical_properties"
+locator = "Methods; Section 3.4, Figure 4"
+statement = "Inverse Monte Carlo inference yields optical properties; mu_s_prime is calculated as mu_s * (1 - g)."
+
+[[verification]]
+kind = "primary_publication_text"
+url = "https://www.researchgate.net/publication/26330272_Influence_of_oxygen_saturation_on_the_optical_scattering_properties_of_human_red_blood_cells_in_the_spectral_range_250_to_2000_nm"
+locator = "Abstract; Section 2.1; Figures 1–4; Section 4.1, p. 034001-4; Figure 2; Section 3.3 and Figure 3, pp. 034001-3–4; Methods; Section 3.4, Figure 4"
+checked_date = "2026-09-30"
+
+[[relationships]]
+source_id = "friebel_2006_blood"
+relation = "comparison_only_not_curve_identification"
+metadata_path = "data/optical_properties/sources/friebel_2006_blood/metadata.toml"
+
+[[relationships]]
+source_id = "bosschaart_2014_whole_blood"
+relation = "whole_blood_material_context"
+metadata_path = "data/optical_properties/sources/bosschaart_2014_whole_blood/metadata.toml"
+
+[[relationships]]
+source_id = "meinke_2007_hematocrit_model"
+relation = "hematocrit_dependence_context"
+metadata_path = "data/optical_properties/sources/meinke_2007_hematocrit_model/metadata.toml"

@@ -1,0 +1,65 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "xu_2017_pprm_breast"
+title = "PPRM breast-tissue scattering candidate"
+audit_date = "2026-09-30"
+summary = "Published scattering model to assess as a future candidate, without replacing current anisotropy."
+evidence_basis = "Primary publication evidence identified by claim locators and verification records."
+evidence_limit = "No numerical tables imported; source checks do not authorize model adoption or redistribution."
+caveats = ["Supporting reference only; no change to active Janus-PA models or parameters."]
+unresolved = ["Exact Figure 6 wavelength endpoints and individual point support were not verified from its axes. Do not substitute the full Peters study range or the local Jacques subset bounds.", "No new curves digitized; candidate suitability must be assessed before changing the phantom."]
+files = []
+datasets = []
+
+[[references]]
+id = "xu_2017_pprm_breast"
+role = "primary_publication"
+citation = "M. Xu. Plum pudding random medium model of biological tissue toward remote microscopy from spectroscopic light scattering. Biomedical Optics Express 8(6), 2879–2895 (2017)."
+doi = "10.1364/BOE.8.002879"
+canonical_url = "https://doi.org/10.1364/BOE.8.002879"
+publisher = "Optica"
+access_url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5480436/"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[publication_policy]
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+scope = "Third-party originals and extracted datasets; none imported by this update."
+rationale = "Conservative repository decision, not a legal conclusion or a new rights audit."
+
+[processing_policy]
+raw_is_immutable = true
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Reference registered only; no implementation, digitization, ingestion or spectral evaluation."
+
+[[claims]]
+evidence_kind = "source_data_and_fitted_model"
+locator = "Figure 6 caption; reference 35; Table 2"
+statement = "Figure 6 rows: normal breast adipose, normal glandular breast, fibrocystic tissue, fibroadenoma and ductal carcinoma. Columns: mu_s, mu_s_prime and g. Experimental points are adapted from Peters; PPRM curves/components are fitted model predictions, not new measurements."
+
+[[claims]]
+evidence_kind = "published_model_relation"
+locator = "Section 2; Figure 6"
+statement = "The model relates mu_s and mu_s_prime to g = 1 - mu_s_prime / mu_s. A future internally consistent set requires the same tissue and fitted conditions; this does not establish equivalence with Ghosh specimens."
+
+[[verification]]
+kind = "primary_publication_text"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5480436/"
+locator = "Figure 6 caption; reference 35; Table 2; Section 2; Figure 6"
+checked_date = "2026-09-30"
+
+[[relationships]]
+source_id = "peters_jacques_breast_scattering"
+relation = "Peters_data_lineage_distinct_fitted_predictions"
+metadata_path = "data/optical_properties/sources/peters_jacques_breast_scattering/metadata.toml"
+
+[[relationships]]
+source_id = "ghosh_2001_breast_anisotropy"
+relation = "candidate_alternative_not_approved_replacement"
+metadata_path = "data/optical_properties/sources/ghosh_2001_breast_anisotropy/metadata.toml"

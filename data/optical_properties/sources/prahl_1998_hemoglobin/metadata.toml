@@ -7,7 +7,7 @@ summary = "A secondary compilation of decadic molar extinction spectra for deoxy
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
 evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["This is a compilation, not one experiment conducted by Prahl.", "Identity with the TXT used by the historical MATLAB workflow has not been established.", "Conversion to Napierian absorption must include ln(10). For the stated units, kappa [m^2 mol^-1] = 0.1 * ln(10) * epsilon [cm^-1 M^-1]. Unit conversion alone is insufficient.", "The checksum identifies the recovered HTML version used for curation. Missing historical MATLAB TXT identity does not block this explicitly identified dataset."]
+caveats = ["This is a compilation, not one experiment conducted by Prahl.", "Identity with the TXT used by the historical MATLAB workflow has not been established.", "Conversion to Napierian absorption must include ln(10). For the stated units, kappa [m^2 mol^-1] = 0.1 * ln(10) * epsilon [cm^-1 M^-1]. Unit conversion alone is insufficient.", "The checksum identifies the recovered HTML version used for curation. Missing historical MATLAB TXT identity does not block this explicitly identified dataset.", "OMLC uses reference Hb molar mass 64,500 g/mol and nominal 150 g Hb/L of whole blood. Adopting that concentration is a model choice; do not multiply an already whole-blood concentration by hematocrit again."]
 unresolved = ["No DOI identified for the OMLC page.", "Resolve file-specific and complete-spectrum redistribution permission.", "Identify underlying measurement protocols, temperature and pH.", "Establish whether this HTML matches the historical MATLAB input."]
 catalog_updated_date = "2026-09-30"
 
@@ -107,3 +107,9 @@ extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
 implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."
+
+[[verification]]
+kind = "primary_distributor_documentation"
+url = "https://omlc.org/spectra/hemoglobin/summary.html"
+locator = "Introductory molar-mass and whole-blood concentration conversion paragraphs"
+checked_date = "2026-09-30"

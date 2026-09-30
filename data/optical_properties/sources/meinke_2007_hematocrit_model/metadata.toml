@@ -1,0 +1,75 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "meinke_2007_hematocrit_model"
+title = "Hematocrit-dependent empirical blood-optics model"
+audit_date = "2026-09-30"
+summary = "Candidate reference for future hematocrit-dependent modeling; no model adopted."
+evidence_basis = "Primary publication evidence identified by claim locators and verification records."
+evidence_limit = "No numerical tables imported; source checks do not authorize model adoption or redistribution."
+caveats = ["Supporting reference only; no change to active Janus-PA models or parameters."]
+unresolved = ["Complete equation locators, coefficient sets and quantitative plasma/saline correction were not verified from the accessible abstract/preview. Detailed flow and temperature conditions are not asserted."]
+files = []
+datasets = []
+
+[[references]]
+id = "meinke_2007_hematocrit_model"
+role = "primary_publication"
+citation = "M. Meinke, G. Müller, J. Helfmann and M. Friebel. Empirical model functions to calculate hematocrit-dependent optical properties of human blood. Applied Optics 46(10), 1742–1753 (2007)."
+doi = "10.1364/AO.46.001742"
+canonical_url = "https://doi.org/10.1364/AO.46.001742"
+publisher = "Optica"
+access_url = "https://opg.optica.org/ao/abstract.cfm?uri=ao-46-10-1742"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[publication_policy]
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+scope = "Third-party originals and extracted datasets; none imported by this update."
+rationale = "Conservative repository decision, not a legal conclusion or a new rights audit."
+
+[processing_policy]
+raw_is_immutable = true
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Reference registered only; no implementation, digitization, ingestion or spectral evaluation."
+
+[[claims]]
+evidence_kind = "experimental_domain"
+locator = "Abstract; Introduction, p. 1742"
+statement = "Eight hematocrits from 0.84% to 42.1%, 250–1100 nm, ten donors; fully oxygenated RBC suspensions under defined flow."
+
+[[claims]]
+evidence_kind = "published_empirical_model"
+locator = "Abstract; Introduction; figure captions"
+statement = "Wavelength and hematocrit parameterize source-calibrated empirical optical properties: mu_a, mu_s, effective phase function, g and mu_s_prime. Measurements use integrating spheres and inverse Monte Carlo analysis."
+
+[[claims]]
+evidence_kind = "material_scope"
+locator = "Abstract"
+statement = "RBCs in saline provide the experimental basis; replacement of saline by blood plasma is investigated. Medium-dependent treatment must be checked before transfer to whole blood."
+
+[[verification]]
+kind = "primary_publication_text"
+url = "https://www.researchgate.net/publication/6449771_Empirical_model_functions_to_calculate_hematocrit-dependent_optical_properties_of_human_blood"
+locator = "Abstract; Introduction, p. 1742; Abstract; Introduction; figure captions; Abstract"
+checked_date = "2026-09-30"
+
+[[relationships]]
+source_id = "friebel_2006_blood"
+relation = "related_experimental_program"
+metadata_path = "data/optical_properties/sources/friebel_2006_blood/metadata.toml"
+
+[[relationships]]
+source_id = "friebel_2009_oxygenation"
+relation = "oxygenation_applicability_context"
+metadata_path = "data/optical_properties/sources/friebel_2009_oxygenation/metadata.toml"
+
+[[relationships]]
+source_id = "bosschaart_2014_whole_blood"
+relation = "whole_blood_reference_context"
+metadata_path = "data/optical_properties/sources/bosschaart_2014_whole_blood/metadata.toml"

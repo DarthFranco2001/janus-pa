@@ -47,3 +47,10 @@ Exact SHA-256 identities, byte counts, shared storage paths and file-specific ri
 ## Publication boundary
 
 Originals, extracted tables and numerical model artifacts stay in ignored local layers. Authored provenance can be versioned. Scientific verification does not change the earlier rights decision; uncertain permission does not mean a proven prohibition.
+
+## Supporting context
+
+
+- [friebel_2009_oxygenation](../friebel_2009_oxygenation/README.md): oxygenation_comparison_not_curve_identification.
+- [meinke_2007_hematocrit_model](../meinke_2007_hematocrit_model/README.md): future_hematocrit_model.
+- [bosschaart_2014_whole_blood](../bosschaart_2014_whole_blood/README.md): whole_blood_composition_context.
