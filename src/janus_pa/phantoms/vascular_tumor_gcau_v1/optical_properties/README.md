@@ -5,6 +5,7 @@ The pipeline is:
 ```text
 curated optical tables + parameters.toml
     -> load_optical_data / load_optical_parameters
+    -> select_gcau_wavelength_pair(data, criterion=...)
     -> compose_optical_properties(requested wavelengths, ..., eta=...)
     -> three base materials + additive GC absorption
 geometry masks + composition + wavelength index
@@ -20,19 +21,22 @@ from janus_pa.phantoms.vascular_tumor_gcau_v1.optical_properties import (
     compose_optical_properties,
     load_optical_data,
     load_optical_parameters,
+    select_gcau_wavelength_pair,
 )
 
 data = load_optical_data()
 parameters = load_optical_parameters()
-properties = compose_optical_properties([810.0, 944.0], data, parameters, eta=0.30)
+pair = select_gcau_wavelength_pair(data, criterion="agent_vs_background")
+properties = compose_optical_properties(
+    [pair.lambda_plus_nm, pair.lambda_minus_nm], data, parameters, eta=0.30
+)
 assert properties.eta == 0.30
 geometry = build_geometry()
-maps_810 = build_optical_maps(geometry, properties, wavelength_index=0)
-maps_944 = build_optical_maps(geometry, properties, wavelength_index=1)
+maps_plus = build_optical_maps(geometry, properties, wavelength_index=0)
+maps_minus = build_optical_maps(geometry, properties, wavelength_index=1)
 ```
 
-These wavelengths illustrate consumption of a supplied pair; this package
-does not select wavelengths. Scalar composition, e.g. at `810.0`, requires no
+Composition can also consume a supplied pair. Scalar composition, e.g. at `810.0`, requires no
 map index. For array composition, each call explicitly selects one element and
 returns three 3-D arrays with exactly the geometry shape. Maps are writable;
 composition arrays are copied and read-only. Geometry masks are never modified.
@@ -47,8 +51,9 @@ Callers can instead construct `OpticalData` from `PchipSpectrum` objects and
 
 ## Responsibilities and historical choices
 
-Kernel modules contain only broadcasting absorption multiplication/summation,
-reduced-to-total scattering, 1-D PCHIP, and tissue-agnostic power-law evaluation. `PchipSpectrum` retains source
+Kernel modules contain broadcasting absorption multiplication/summation,
+reduced-to-total scattering, 1-D PCHIP, tissue-agnostic power-law evaluation,
+and generic dual-wavelength selection. `PchipSpectrum` retains source
 samples and `support_nm`. Its default policy raises outside that support;
 `extrapolation="pchip"` explicitly enables endpoint-polynomial extrapolation.
 No unit conversions occur in this pipeline. Wavelengths are nm, coefficients
@@ -193,6 +198,67 @@ can still permit PCHIP endpoint-polynomial extrapolation; physical validation
 continues to reject negative coefficients and invalid g. The original sample
 supports and parameter snapshot remain available in the composed result.
 
+## Dual-wavelength spectral selection
+
+`kernel.spectra.select_dual_wavelength_pair(wavelengths_nm, target, backgrounds,
+criterion=...)` shares one max-min optimizer between two admissibility policies
+from `criterio-optimo.pdf` (H5 / Eq. 4 and Eq. 21). Every coefficient must be
+finite and strictly positive, with at least one background. For each ordered
+pair `(lambda_plus, lambda_minus)`, both policies maximize the same objective:
+
+```text
+S_mn = [epsilon_m(lambda_plus) / epsilon_n(lambda_plus)]
+     * [epsilon_n(lambda_minus) / epsilon_m(lambda_minus)]
+J_m = min_{n != m} S_mn
+```
+
+- `relative_order` (default, H5): distinct wavelengths, with
+  `epsilon_m(lambda_plus) > epsilon_m(lambda_minus)` and
+  `epsilon_n(lambda_plus) < epsilon_n(lambda_minus)` for every background.
+- `agent_vs_background` (Eq. 21, conference restriction):
+  `epsilon_m(lambda_plus) > epsilon_n(lambda_plus)` and
+  `epsilon_m(lambda_minus) < epsilon_n(lambda_minus)` for every background.
+
+All comparisons are strict. These are different admissible sets; neither
+policy adds the other policy's restrictions. All ordered admissible pairs are
+evaluated. Exact ties choose the smallest plus index, then the smallest minus
+index on the supplied increasing grid, rather than MATLAB column-major indexing.
+An empty set raises `NoAdmissiblePairError`. The frozen result contains the pair,
+indices, criterion, `score`, admissible-pair count, and individual competitor
+scores in background input order.
+
+The phantom wrappers `select_gcau_wavelength_pair(data, criterion=...)` and
+`select_gcau_wavelength_pairs(data)` supply effective GC as target and Hb/HbO2
+as backgrounds, in that order. The latter returns a dictionary keyed by both
+criterion names and fails if either admissible set is empty. They use the
+existing effective anchor `kappa_Hb(680) * P_N(lambda) / P_N(680)` and evaluate
+the loaded PCHIP spectra without extrapolation. Candidate wavelengths are all
+integer nm in the intersection of the Hb, HbO2 and GC supports (rounding the
+lower bound up and the upper bound down): currently 680 through 970 nm with a
+1 nm step. The 680 nm anchor must itself lie in Hb and GC support.
+
+Reference verification on the current local curated catalog:
+
+| Criterion | lambda_plus (nm) | lambda_minus (nm) | J_m | Admissible pairs |
+| --- | --- | --- | --- | --- |
+| `relative_order` | 810 | 931 | 1.9887827962 | 7998 |
+| `agent_vs_background` | 810 | 944 | 2.1820200257 | 11470 |
+
+Dominance reproduces the recovered MATLAB conference selection, approximately
+2.182, without hardcoded outputs or a bitwise MATLAB requirement. The historical
+`finalVersion.mlx` selection uses the common 1 nm grid, strict dominance masks
+and the same max-min objective. The relative-order optimum differs because
+810/944 does not satisfy H5: Hb absorption at 944 nm is below that at 810 nm.
+
+Selection precedes optical composition and optical transport. Concentrations,
+`eta`, blood oxygenation/composition, Wang water/fat fractions, scattering,
+Ghosh anisotropy and geometry do not enter this step. The dominance admissible
+set does depend on the effective spectral reference scale, so the Hb@680 rule
+is preserved. As emphasized by the PDF's fixed-concentration counterexample,
+maximizing `J_m` optimizes relative spectral separation under its assumptions;
+it does **not** guarantee optimal detectability at fixed agent concentration.
+No concentration-dependent optimization or transport is performed here.
+
 ## Effective GC loading and planned experiment
 
 The available GC-AuNP data provide a relative PA spectral shape `P_N(lambda)`.
@@ -284,12 +350,17 @@ input. Historical derived optical files are also not used as inputs.
   historical MATLAB input files. No bit-for-bit numerical agreement is claimed.
 - Tabulated spectra are evaluated directly from their PCHIP curves; breast
   reduced scattering is evaluated directly from the analytic fit.
-  The historical 1 nm intermediate grid belonged to wavelength selection and
-  is not recreated. Historical integer-nm selections sample the same curves;
+  The historical 1 nm grid is recreated only for wavelength selection.
+  Composition evaluates the original spectra directly. Integer-nm selections sample the same curves;
   fractional-nm queries may differ from double interpolation via that grid.
 - Before connecting a transport backend, explicitly reconcile its units,
   material-label interface, axes, and use of total mu_s. No Monte Carlo or
   detector code is changed here.
 
 Tests use invented spectra and a temporary synthetic catalog; they require no
-private scientific datasets. Run `python -m pytest` from the repository root.
+private scientific datasets. Run `uv run pytest -q` from the repository root.
+The optional local reference test is enabled with
+`JANUS_PA_DATA_ROOT=/path/to/janus-pa/data uv run pytest -q
+tests/test_phantom_spectral_selection.py`. An explicitly configured missing or
+malformed catalog fails the test; only an unset variable skips it. Private
+catalog files are neither bundled nor changed by these tests.

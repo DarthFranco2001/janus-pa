@@ -11,6 +11,10 @@ from .composition import (
     load_optical_parameters,
 )
 from .maps import OpticalMaps, build_optical_maps
+from .spectral_selection import (
+    select_gcau_wavelength_pair,
+    select_gcau_wavelength_pairs,
+)
 
 __all__ = [
     "BreastScatteringFit",
@@ -23,4 +27,6 @@ __all__ = [
     "compose_optical_properties",
     "load_optical_data",
     "load_optical_parameters",
+    "select_gcau_wavelength_pair",
+    "select_gcau_wavelength_pairs",
 ]
