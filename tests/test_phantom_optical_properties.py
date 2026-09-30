@@ -60,6 +60,14 @@ def geometry():
     )
 
 
+def test_nominal_whole_blood_parameters_are_preserved():
+    parameters = load_optical_parameters()
+    assert parameters.blood_water_fraction == 0.80
+    assert parameters.oxygen_saturation == 0.75
+    assert parameters.total_hemoglobin_mol_m3 == 2.3255813953488373
+    assert parameters.total_hemoglobin_mol_m3 == 150 / 64.5
+
+
 def test_composition_known_wavelength_independent_expected(data, parameters):
     result = compose_optical_properties(680, data, parameters)
     # Known synthetic samples; expected values use equations, not kernel calls.

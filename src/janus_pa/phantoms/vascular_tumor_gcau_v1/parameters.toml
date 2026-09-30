@@ -254,12 +254,18 @@ adipose_water_fraction = 0.218
 adipose_fat_fraction = 0.806
 carcinoma_water_fraction = 0.313
 carcinoma_fat_fraction = 0.663
-# Historical blood assumption: no fat term and no renormalization to one.
+# Nominal venous whole-blood absorption: no fat term or renormalization.
+# Rounded physiological water fraction consistent with Bosschaart et al. 2014,
+# Eq. (2), at physiological hematocrits; no hematocrit parameter is introduced.
 blood_water_fraction = 0.80
+# Bosschaart reports approximately 75% venous oxygen saturation. This nominal
+# choice is not universal and does not represent tumor-specific physiology.
 oxygen_saturation = 0.75
 
-# Adoption of the historical whole-blood reference: 150 kg/m^3 / 64.5 kg/mol.
-# Stored directly in canonical mol/m^3; not a concentration from Wang tissue.
+# Prahl/OMLC whole-blood convention: 150 kg/m^3 / 64.5 kg/mol.
+# Stored directly in canonical mol/m^3; do not multiply by hematocrit again.
+# These absorption assumptions are distinct from Friebel-derived scattering/g;
+# the references do not establish an identical physical sample.
 total_hemoglobin_mol_m3 = 2.3255813953488373
 
 # Effective PA-to-Hb anchoring, not measured absolute nanoparticle extinction.

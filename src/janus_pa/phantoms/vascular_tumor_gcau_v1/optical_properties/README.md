@@ -60,7 +60,7 @@ Active phantom composition:
 | --- | --- | --- |
 | Background breast tissue (`adipose`) | 0.218 water + 0.806 fat | Peters/Jacques reduced samples converted with Ghosh normal g, then PCHIP |
 | Tumor (`carcinoma`) | 0.313 water + 0.663 fat | Peters/Jacques reduced samples converted with Ghosh malignant g, then PCHIP |
-| Blood | (1-sO2) C_tHb kappa_Hb + sO2 C_tHb kappa_HbO2 + 0.80 water | Friebel mu_s directly; PCHIP g after averaging duplicate wavelengths |
+| Blood | Nominal venous whole blood: (1-sO2) C_tHb kappa_Hb + sO2 C_tHb kappa_HbO2 + f_w_blood mu_a_water; sO2=0.75, C_tHb=150/64.5 mol/m^3, f_w_blood=0.80 | Separately sourced Friebel mu_s directly; PCHIP g after averaging duplicate wavelengths |
 | Deposition within carcinoma | Carcinoma + eta C_tHb kappa_GC_eff | Exactly carcinoma mu_s and g |
 
 Water and lipid fractions are taken directly from Wang et al. 2010, Table 2,
@@ -74,9 +74,40 @@ background region is not pure adipose tissue. These values define this nominal
 phantom and are not universal physiological constants. Patient 2/3 sensitivity
 analysis is explicitly omitted for scope and time.
 
-`parameters.toml` contains the fractions, sO2=0.75, canonical total-Hb reference
-150/64.5 mol/m^3, GC anchor 680 nm, eta, and extrapolation policy. Blood water
-is not normalized to one and there is no blood fat term. Eta defaults to zero
+The nominal venous whole-blood absorption model is
+
+```text
+mu_a_blood = (1-sO2)*C_tHb*kappa_Hb + sO2*C_tHb*kappa_HbO2 + f_w_blood*mu_a_water
+```
+
+Its three parameters retain their existing numerical values:
+
+- `blood_water_fraction = 0.80` is a rounded physiological value consistent
+  with the whole-blood water model in Bosschaart et al. 2014, Eq. (2), at
+  physiological hematocrits. It is adopted as a nominal venous whole-blood
+  water fraction; no hematocrit parameter is introduced.
+- `oxygen_saturation = 0.75` adopts the approximately 75% venous saturation
+  reported by Bosschaart. This nominal choice is not universal and does not
+  describe tumor-specific physiology.
+- `total_hemoglobin_mol_m3 = 2.3255813953488373` follows the Prahl/OMLC
+  convention `150 kg/m^3 / 64.5 kg/mol`. This concentration is already per
+  volume of whole blood and is not multiplied by hematocrit again.
+
+Blood absorption has no fat term and is not renormalized. The supporting
+[Bosschaart provenance](../../../../../data/optical_properties/sources/bosschaart_2014_whole_blood/metadata.toml)
+and [Prahl/OMLC provenance](../../../../../data/optical_properties/sources/prahl_1998_hemoglobin/metadata.toml)
+are already recorded in the repository. Bosschaart provides composition context;
+the runtime Hb/HbO2 and water spectra remain Prahl and Hale/Querry, respectively.
+
+Scattering and anisotropy use the separate
+[Friebel provenance](../../../../../data/optical_properties/sources/friebel_2006_blood/metadata.toml).
+These references do not establish that absorption composition and scattering/g
+describe the exact same physical sample. Friebel-derived scattering/g remain
+unchanged; no oxygenation or hematocrit adjustment is inferred from the nominal
+absorption composition.
+
+`parameters.toml` also contains the GC anchor 680 nm, eta, and extrapolation
+policy. Eta defaults to zero
 as a baseline control; this is a new explicit default, not a uniquely inferred
 historical setting. The audited notebooks used a sweep and differing selected
 values, including 0.30 and 0.90. Use `dataclasses.replace` for experiment choices.

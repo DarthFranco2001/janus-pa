@@ -381,6 +381,9 @@ def compose_optical_properties(
         data.carcinoma_reduced_scattering,
         data.carcinoma_g,
     )
+    # Nominal venous whole-blood absorption; total Hb is already per volume of
+    # whole blood, so no additional hematocrit factor applies. Friebel mu_s/g
+    # have separate provenance and do not imply an identical physical sample.
     total_hb = parameters.total_hemoglobin_mol_m3
     blood = MaterialProperties(
         combine_absorption(
