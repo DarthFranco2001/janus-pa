@@ -1,0 +1,95 @@
+# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+schema_version = 1
+source_id = "hale_querry_1973_water"
+title = "Hale–Querry water absorption via OMLC"
+audit_date = "2026-09-29"
+summary = "An OMLC absorption table based on the Hale–Querry compilation of water optical constants; the article and recovered TXT describe different representations."
+evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
+evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+recovered_package = "espectros_recuperados.zip"
+caveats = ["The publication reports dimensionless n and k; the recovered TXT reports mu_a in cm^-1.", "mu_a = 4*pi*k/lambda requires coherent units. The exact historical transformation producing OMLC rows remains unresolved.", "The full spectrum must not be classified as direct measurements made by Hale and Querry.", "A value tabulated at 810 nm in the TXT is not proof of tabulation at that wavelength in the original article."]
+unresolved = ["Document the exact OMLC transformation and row provenance.", "Resolve redistribution permission for the TXT and extracted numerical table."]
+
+[[references]]
+id = "hale_querry_1973"
+role = "primary_publication_compilation"
+citation = "G. M. Hale and M. R. Querry. Optical Constants of Water in the 200-nm to 200-μm Wavelength Region. Applied Optics 12(3), 555–563 (1973)."
+doi = "10.1364/AO.12.000555"
+canonical_url = "https://doi.org/10.1364/AO.12.000555"
+publisher = "Optical Society of America (now Optica Publishing Group)"
+distributor = "unknown"
+
+[[references]]
+id = "omlc_water"
+role = "secondary_tabulation"
+citation = "OMLC water absorption data, hale73.txt, attributed to Hale and Querry (1973)."
+doi = "unknown"
+canonical_url = "https://omlc.org/spectra/water/data/hale73.txt"
+publisher = "OMLC"
+distributor = "OMLC"
+
+[[files]]
+id = "water_txt"
+role = "recovered_source_file"
+original_filename = "hale_querry_water_absorption.txt"
+package_member = "espectros_recuperados/originales/hale_querry_water_absorption.txt"
+sha256 = "c636c60fc0f44c6630de1dd5b9291139837fd2ce3aeea943da07fcd06efdeb6b"
+byte_count = 3505
+source_url = "https://omlc.org/spectra/water/data/hale73.txt"
+acquisition_date_status = "unknown"
+capture_date_reported_by_package = "2026-09-27"
+capture_date_evidence = "documentacion_original/spectra_README.md; package-reported, not independently verified"
+license_status = "not_found"
+license_identifier = "unknown"
+license_url = "unknown"
+permission_reference = "unknown"
+rights_holder = "unknown"
+redistribution_status = "uncertain"
+include_original_in_git = "uncertain"
+publish_now = false
+rights_rationale = "The audit found no dataset-specific redistribution license in the TXT or OMLC data page. Article access or article licensing does not automatically cover the OMLC transformation."
+rights_evidence_urls = ["https://omlc.org/spectra/water/data/hale73.txt"]
+extracted_data_redistribution_status = "uncertain"
+format = "text"
+distributor_filename = "hale73.txt"
+
+[[datasets]]
+id = "water_absorption"
+file_id = "water_txt"
+source_material_label = "Water"
+property = "absorption_coefficient"
+original_units = "cm^-1"
+data_status = ["compiled", "tabulated_secondary"]
+digitized = "unknown"
+derived = "unknown"
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "mu_a"
+locator = "Numeric wavelength and absorption columns in TXT"
+primary_reference_id = "hale_querry_1973"
+intermediary_reference_id = "omlc_water"
+sample_count = 231
+publication_properties = ["refractive_index_n", "extinction_index_k"]
+publication_original_units = "dimensionless"
+publication_wavelength_coverage = "200 nm to 200 micrometers"
+conditions_status = "partially_verified"
+conditions = "The publication compiles optical constants for water at 25 degrees Celsius, using review, smoothing and Kramers–Kronig analysis of earlier data."
+publication_temperature_celsius = 25
+transformation_status = "The physical relation is known; exact row-level OMLC processing is unverified."
+wavelength_coverage_status = "verified_in_recovered_package"
+wavelength_units = "nm"
+wavelength_min = 200
+wavelength_max = 200000
+
+[documentation]
+publish_now = true
+scope = "Repository-authored provenance and metadata only; no source files or numerical spectra."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Locally extracted records and documented unit conversions; separate rights review required."
+derived_semantics = "Local interpolation, extrapolation, fitting, normalization and model assumptions; retain source rights and provenance."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Documentation only; no importer, curated data or derived data created."

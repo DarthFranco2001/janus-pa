@@ -1,0 +1,124 @@
+# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+schema_version = 1
+source_id = "peters_jacques_breast_scattering"
+title = "Peters breast scattering via Jacques / OMLC"
+audit_date = "2026-09-29"
+summary = "Two three-point breast reduced-scattering entries attributed to Peters (1990) in the Jacques (2013) compilation distributed by OMLC. Both entries share one recovered MAT file."
+evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
+evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+recovered_package = "espectros_recuperados.zip"
+caveats = ["The MAT identifies Peters et al 1990 as the reference for both selected entries. They must not be attributed to Ghosh.", "Jacques combines tabulated and digitized sources without identifying the method for these individual entries; digitized remains unknown.", "The recovered support is 540–900 nm, despite the broader range of the Peters study. Evaluation at 944 nm extrapolates the three recovered points.", "The abafm fields contain fitted model parameters and are not additional measured spectral samples.", "mu_s = mu_s_prime / (1 - g) is a model derivation using separately sourced anisotropy. Preserve the Peters/Jacques and Ghosh provenance independently."]
+unresolved = ["Identify the exact primary table or figure and extraction method for all six selected points.", "Verify specimen conditions for the selected entries.", "Resolve MAT redistribution permission and separately assess the selected numerical subset."]
+
+[[references]]
+id = "peters_1990"
+role = "primary_experiment"
+citation = "V. G. Peters, D. R. Wyman, M. S. Patterson and G. L. Frank. Optical properties of normal and diseased human breast tissues in the visible and near infrared. Physics in Medicine & Biology 35(9), 1317–1334 (1990)."
+doi = "10.1088/0031-9155/35/9/010"
+canonical_url = "https://doi.org/10.1088/0031-9155/35/9/010"
+publisher = "IOP Publishing"
+distributor = "unknown"
+
+[[references]]
+id = "jacques_2013"
+role = "secondary_compilation"
+citation = "S. L. Jacques. Optical properties of biological tissues: a review. Physics in Medicine & Biology 58, R37–R61 (2013)."
+doi = "10.1088/0031-9155/58/11/R37"
+canonical_url = "https://omlc.org/news/dec14/Jacques_PMB2013/index.html"
+publisher = "IOP Publishing"
+distributor = "OMLC"
+
+[[files]]
+id = "scattering_mat"
+role = "recovered_source_file"
+original_filename = "table1_JacquesPMB2013.mat"
+package_member = "espectros_recuperados/originales/table1_JacquesPMB2013.mat"
+sha256 = "ea8c8d6af30c8652a374cc7d37c83433ec4d713a350abfd1ff0a7f9f434a4fdb"
+byte_count = 15810
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table1_JacquesPMB2013.mat"
+acquisition_date_status = "unknown"
+capture_date_reported_by_package = "unknown"
+capture_date_evidence = "unknown"
+license_status = "not_found"
+license_identifier = "unknown"
+license_url = "unknown"
+permission_reference = "unknown"
+rights_holder = "unknown"
+redistribution_status = "uncertain"
+include_original_in_git = "uncertain"
+publish_now = false
+rights_rationale = "No explicit MAT redistribution license was located. The complete compilation includes many other sources. Rights for six selected numerical facts require a separate assessment from redistribution of the full MAT."
+rights_evidence_urls = ["https://omlc.org/news/dec14/Jacques_PMB2013/index.html"]
+extracted_data_redistribution_status = "uncertain"
+format = "MATLAB MAT"
+
+[[datasets]]
+id = "breast_adipose_reduced_scattering"
+file_id = "scattering_mat"
+source_material_label = "adipose breast"
+property = "reduced_scattering_coefficient"
+original_units = "cm^-1"
+data_status = ["compiled", "tabulated_secondary"]
+digitized = "unknown"
+derived = "unknown"
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "mu_s_prime"
+locator = "tissue(52).nm; tissue(52).musp (MATLAB one-based indexing)"
+source_reference_label = "Peters et al 1990"
+primary_reference_id = "peters_1990"
+intermediary_reference_id = "jacques_2013"
+wavelengths = [540, 700, 900]
+sample_count = 3
+publication_wavelength_min_nm = 500
+publication_wavelength_max_nm = 1100
+conditions_status = "partially_verified"
+conditions = "Ex vivo human breast tissue. Peters describes thin sections for attenuation, 1 mm specimens for reflectance/transmittance and Monte Carlo inversion. Exact specimen conditions corresponding to these compilation entries remain unresolved."
+figure_or_table = "unknown"
+extraction_method = "unknown"
+wavelength_coverage_status = "verified_in_recovered_package"
+wavelength_units = "nm"
+wavelength_min = 540
+wavelength_max = 900
+
+[[datasets]]
+id = "breast_carcinoma_reduced_scattering"
+file_id = "scattering_mat"
+source_material_label = "carcinoma breast"
+property = "reduced_scattering_coefficient"
+original_units = "cm^-1"
+data_status = ["compiled", "tabulated_secondary"]
+digitized = "unknown"
+derived = "unknown"
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "mu_s_prime"
+locator = "tissue(50).nm; tissue(50).musp (MATLAB one-based indexing)"
+source_reference_label = "Peters et al 1990"
+primary_reference_id = "peters_1990"
+intermediary_reference_id = "jacques_2013"
+wavelengths = [540, 700, 900]
+sample_count = 3
+publication_wavelength_min_nm = 500
+publication_wavelength_max_nm = 1100
+conditions_status = "partially_verified"
+conditions = "Ex vivo human breast tissue. Peters describes thin sections for attenuation, 1 mm specimens for reflectance/transmittance and Monte Carlo inversion. Exact specimen conditions corresponding to these compilation entries remain unresolved."
+figure_or_table = "unknown"
+extraction_method = "unknown"
+wavelength_coverage_status = "verified_in_recovered_package"
+wavelength_units = "nm"
+wavelength_min = 540
+wavelength_max = 900
+
+[documentation]
+publish_now = true
+scope = "Repository-authored provenance and metadata only; no source files or numerical spectra."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Locally extracted records and documented unit conversions; separate rights review required."
+derived_semantics = "Local interpolation, extrapolation, fitting, normalization and model assumptions; retain source rights and provenance."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Documentation only; no importer, curated data or derived data created."

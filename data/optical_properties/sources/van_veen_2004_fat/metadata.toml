@@ -1,0 +1,94 @@
+# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+schema_version = 1
+source_id = "van_veen_2004_fat"
+title = "Van Veen mammalian-fat absorption"
+audit_date = "2026-09-29"
+summary = "The original, unrounded OMLC spectrum for purified oil from pig lard, associated with the 2004 OSA meeting paper."
+evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
+evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+recovered_package = "espectros_recuperados.zip"
+caveats = ["This is fat.orig.txt, not the rounded whole-nanometer OMLC variant.", "The material is not directly measured human breast adipose tissue; assigning it to that tissue is a model assumption.", "Do not treat all 1023 rows as belonging to a single verified temperature."]
+unresolved = ["Verify the temperature or measurement combination represented by the recovered spectrum.", "Resolve TXT rights separately from proceedings-paper rights and numerical-spectrum rights."]
+
+[[references]]
+id = "van_veen_2004"
+role = "experimental_publication"
+citation = "R. L. P. van Veen, H. J. C. M. Sterenborg, A. Pifferi, A. Torricelli and R. Cubeddu. Determination of VIS-NIR absorption coefficients of mammalian fat, with time- and spatially resolved diffuse reflectance and transmission spectroscopy. Biomedical Topical Meeting, OSA Technical Digest, SF4 (2004)."
+doi = "10.1364/BIO.2004.SF4"
+canonical_url = "https://doi.org/10.1364/BIO.2004.SF4"
+publisher = "Optical Society of America (now Optica Publishing Group)"
+distributor = "unknown"
+
+[[references]]
+id = "omlc_fat"
+role = "dataset_distribution"
+citation = "OMLC mammalian fat absorption: methods and original data download."
+doi = "unknown"
+canonical_url = "https://omlc.org/spectra/fat/"
+publisher = "OMLC"
+distributor = "OMLC"
+
+[[files]]
+id = "fat_txt"
+role = "recovered_source_file"
+original_filename = "van_veen_fat_absorption_original.txt"
+package_member = "espectros_recuperados/originales/van_veen_fat_absorption_original.txt"
+sha256 = "e0e03afb074b0b845466cccc8f23e04c789b8a70cff5b3cb9c51217fd33f23ce"
+byte_count = 20507
+source_url = "https://omlc.org/spectra/fat/fat.orig.txt"
+acquisition_date_status = "unknown"
+capture_date_reported_by_package = "2026-09-27"
+capture_date_evidence = "documentacion_original/spectra_README.md; package-reported, not independently verified"
+license_status = "not_found"
+license_identifier = "unknown"
+license_url = "unknown"
+permission_reference = "unknown"
+rights_holder = "unknown"
+redistribution_status = "uncertain"
+include_original_in_git = "uncertain"
+publish_now = false
+rights_rationale = "No explicit TXT redistribution license was located. OSA copyright on the proceedings paper does not determine who can authorize redistribution of this separate TXT."
+rights_evidence_urls = ["https://omlc.org/spectra/fat/", "https://opg.optica.org/abstract.cfm?uri=BIO-2004-SF4"]
+extracted_data_redistribution_status = "uncertain"
+format = "text"
+distributor_filename = "fat.orig.txt"
+
+[[datasets]]
+id = "fat_absorption"
+file_id = "fat_txt"
+source_material_label = "Purified oil from pig lard"
+property = "absorption_coefficient"
+original_units = "m^-1"
+data_status = ["measured", "processed"]
+digitized = false
+derived = true
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "mu_a"
+locator = "Numeric wavelength and absorption columns in TXT"
+primary_reference_id = "van_veen_2004"
+intermediary_reference_id = "omlc_fat"
+sample_count = 1023
+original_units_evidence = "Absorption axes in the proceedings paper linked from OMLC; the TXT alone does not establish the unit."
+conditions_status = "partially_verified"
+conditions = "Purified mammalian fat; transmission at 37, 60 and 80 degrees Celsius and reflectance measurements are described. Scattering correction is included in the presented spectrum."
+reported_transmission_temperatures_celsius = [37, 60, 80]
+recovered_spectrum_temperature = "unknown"
+derivation_note = "Measured spectrum processed with scattering correction; exact temperature or combination represented by recovered rows is unknown."
+wavelength_coverage_status = "verified_in_recovered_package"
+wavelength_units = "nm"
+wavelength_min = 428.905
+wavelength_max = 1097.92
+
+[documentation]
+publish_now = true
+scope = "Repository-authored provenance and metadata only; no source files or numerical spectra."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Locally extracted records and documented unit conversions; separate rights review required."
+derived_semantics = "Local interpolation, extrapolation, fitting, normalization and model assumptions; retain source rights and provenance."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Documentation only; no importer, curated data or derived data created."

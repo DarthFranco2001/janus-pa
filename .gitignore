@@ -19,3 +19,8 @@ results/
 
 # macOS
 .DS_Store
+
+# Optical data are local until file-specific redistribution is approved
+/data/optical_properties/raw/
+/data/optical_properties/curated/
+/data/optical_properties/derived/

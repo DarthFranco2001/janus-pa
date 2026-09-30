@@ -1,0 +1,111 @@
+# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+schema_version = 1
+source_id = "ghosh_2001_breast_anisotropy"
+title = "Ghosh breast-tissue anisotropy"
+audit_date = "2026-09-29"
+summary = "Two scalar anisotropy estimates for normal and malignant human breast tissue, transcribed into historical project code. No publisher-supplied Ghosh data file was recovered."
+evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
+evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+recovered_package = "espectros_recuperados.zip"
+caveats = ["The audit verified Table 1 estimates of 0.88 ± 0.01 and 0.96 ± 0.01. The uncertainty type is not established here.", "Mapping normal breast tissue to an adipose background and malignant tissue to carcinoma is a model adaptation, not a source-label equivalence.", "Using these scalars unchanged at 810 and 944 nm is a model assumption. Do not describe them as direct measurements at those wavelengths.", "Table 2 contains separate reduced-scattering data over 450–650 nm in mm^-1; those are not the 540/700/900 nm Peters/Jacques entries. Table 2 coverage does not establish the Table 1 goniometry wavelength.", "The recovered package calls ghosh.py an original, but its scientific role is project transcription, not a third-party original dataset."]
+unresolved = ["Verify the goniometry wavelength in the primary full text.", "Verify the reported uncertainty definition and detailed sample conditions.", "Review authorship and licensing of ghosh.py independently of article rights.", "Resolve permission or documented basis for any future article/table redistribution."]
+
+[[references]]
+id = "ghosh_2001"
+role = "primary_experiment"
+citation = "N. Ghosh, S. K. Mohanty, S. K. Majumder and P. K. Gupta. Measurement of optical transport properties of normal and malignant human breast tissue. Applied Optics 40(1), 176–184 (2001)."
+doi = "10.1364/AO.40.000176"
+canonical_url = "https://opg.optica.org/ao/abstract.cfm?uri=ao-40-1-176"
+publisher = "Optical Society of America (now Optica Publishing Group)"
+distributor = "unknown"
+
+[[files]]
+id = "project_transcription"
+role = "project_code_transcription"
+original_filename = "ghosh.py"
+package_member = "espectros_recuperados/originales/ghosh.py"
+sha256 = "d3438fb81faf0c0267595eeaeba0f0bcd485b0f27219b3240c041522489936dc"
+byte_count = 861
+source_url = "unknown"
+acquisition_date_status = "unknown"
+capture_date_reported_by_package = "unknown"
+capture_date_evidence = "unknown"
+license_status = "not_found"
+license_identifier = "unknown"
+license_url = "unknown"
+permission_reference = "unknown"
+rights_holder = "unknown"
+redistribution_status = "uncertain"
+include_original_in_git = "uncertain"
+publish_now = false
+rights_rationale = "This recovered file is project code with transcribed scalar estimates, not a Ghosh publisher original. Its authorship and applicable repository license require separate review. The article shows copyright 2001 OSA with no open license found by the audit; that does not determine the code license."
+rights_evidence_urls = ["https://opg.optica.org/ao/abstract.cfm?uri=ao-40-1-176"]
+extracted_data_redistribution_status = "uncertain"
+format = "Python"
+distributor = "Historical Janus-PA project package"
+publisher_original_available = false
+
+[[datasets]]
+id = "normal_breast_anisotropy"
+file_id = "project_transcription"
+source_material_label = "Normal human breast tissue"
+property = "anisotropy_factor"
+original_units = "dimensionless"
+data_status = ["measured", "fitted", "transcribed"]
+digitized = false
+derived = true
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "g"
+locator = "ghosh.py scalar transcription; source publication Table 1, Henyey–Greenstein estimate"
+primary_reference_id = "ghosh_2001"
+sample_count = 1
+reported_nominal_value = 0.88
+reported_uncertainty = 0.01
+uncertainty_definition = "unknown"
+conditions_status = "partially_verified"
+conditions = "Human breast tissue; Table 1 Henyey–Greenstein fit to angular measurements between 10 and 165 degrees. Exact goniometry wavelength remains unverified."
+angular_range_degrees = [10, 165]
+derivation_note = "Source estimate obtained by a phase-function fit; wavelength independence and phantom tissue mapping are additional model assumptions."
+wavelength_coverage_status = "unknown"
+wavelength_units = "unknown"
+wavelength_coverage = "unknown"
+
+[[datasets]]
+id = "malignant_breast_anisotropy"
+file_id = "project_transcription"
+source_material_label = "Malignant human breast tissue"
+property = "anisotropy_factor"
+original_units = "dimensionless"
+data_status = ["measured", "fitted", "transcribed"]
+digitized = false
+derived = true
+extracted_data_redistribution_status = "uncertain"
+publish_extracted_data_now = false
+symbol = "g"
+locator = "ghosh.py scalar transcription; source publication Table 1, Henyey–Greenstein estimate"
+primary_reference_id = "ghosh_2001"
+sample_count = 1
+reported_nominal_value = 0.96
+reported_uncertainty = 0.01
+uncertainty_definition = "unknown"
+conditions_status = "partially_verified"
+conditions = "Human breast tissue; Table 1 Henyey–Greenstein fit to angular measurements between 10 and 165 degrees. Exact goniometry wavelength remains unverified."
+angular_range_degrees = [10, 165]
+derivation_note = "Source estimate obtained by a phase-function fit; wavelength independence and phantom tissue mapping are additional model assumptions."
+wavelength_coverage_status = "unknown"
+wavelength_units = "unknown"
+wavelength_coverage = "unknown"
+
+[documentation]
+publish_now = true
+scope = "Repository-authored provenance and metadata only; no source files or numerical spectra."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Locally extracted records and documented unit conversions; separate rights review required."
+derived_semantics = "Local interpolation, extrapolation, fitting, normalization and model assumptions; retain source rights and provenance."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Documentation only; no importer, curated data or derived data created."
