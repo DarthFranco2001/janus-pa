@@ -219,14 +219,25 @@ contribution is zero and deposition absorption equals carcinoma absorption.
 Changing `eta` leaves the background, carcinoma and blood base properties,
 all scattering coefficients `mu_s`, and anisotropy `g` unchanged.
 
-The planned sweep is `eta = 0:0.1:1` (0.0, 0.1, ..., 1.0): **11 loading
-conditions of the same phantom realization**, with the same geometry, masks,
-and tissue composition. Changing `eta` changes `mu_a`, so optical transport
-must be recomputed for each loading condition. Fluence depends on absorption;
-therefore `p0` cannot be obtained by simple linear rescaling of a single
-transport result. The sweep is documented here as a planned experiment; this
-module does not run experiments, execute Monte Carlo loops, or create 11
-phantom files.
+The planned experiment uses this exact **17-value loading grid**, matching the
+historical executable MATLAB vector described in the recovered audit:
+
+```text
+[0.0, 0.0025, 0.005, 0.01, 0.02, 0.03, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00]
+```
+
+This is an experiment-level grid, not a phantom parameter. Each call to
+`compose_optical_properties(...)` still requires one scalar keyword-only `eta`.
+The grid defines **17 loading conditions of the same phantom realization**,
+with the same geometry, masks, and tissue composition. Matching the historical
+executable vector does not imply that every historical notebook executed every
+value.
+
+Changing `eta` changes `mu_a`, so optical transport must be recomputed for each
+loading condition. Fluence depends on absorption; therefore `p0` cannot be
+obtained by simple linear rescaling of a single transport result. The sweep is
+documented here as a planned experiment; this module does not run experiments,
+execute Monte Carlo loops, or create phantom files.
 
 ## Spatial assignment
 
