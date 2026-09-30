@@ -270,9 +270,6 @@ total_hemoglobin_mol_m3 = 2.3255813953488373
 
 # Effective PA-to-Hb anchoring, not measured absolute nanoparticle extinction.
 gc_anchor_wavelength_nm = 680.0
-# Baseline control default; experiments must explicitly choose eta. Historical
-# notebooks used different eta values (including 0.30 and 0.90), not one default.
-eta = 0.0
 
 # Explicit historical endpoint-polynomial extrapolation (944 nm > 900 nm).
 # Set to "error" to require every spectrum/query and anchor to remain supported.

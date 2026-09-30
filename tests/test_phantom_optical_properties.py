@@ -24,7 +24,7 @@ from janus_pa.phantoms.vascular_tumor_gcau_v1.optical_properties import (
 
 @pytest.fixture
 def parameters():
-    return replace(load_optical_parameters(), eta=0.3)
+    return load_optical_parameters()
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_nominal_whole_blood_parameters_are_preserved():
 
 
 def test_composition_known_wavelength_independent_expected(data, parameters):
-    result = compose_optical_properties(680, data, parameters)
+    result = compose_optical_properties(680, data, parameters, eta=0.3)
     # Known synthetic samples; expected values use equations, not kernel calls.
     total_hb = 150 / 64.5
     assert_allclose(result.adipose.mu_a, 0.218 * 4 + 0.806 * 8)
@@ -88,28 +88,85 @@ def test_composition_known_wavelength_independent_expected(data, parameters):
 
 
 def test_eta_changes_only_deposited_absorption(data, parameters):
-    control = compose_optical_properties([680, 900], data, replace(parameters, eta=0))
-    active = compose_optical_properties([680, 900], data, parameters)
+    control = compose_optical_properties([680, 900], data, parameters, eta=0.0)
+    active = compose_optical_properties([680, 900], data, parameters, eta=0.3)
     for name in ("adipose", "carcinoma", "blood"):
         for field in ("mu_a", "mu_s", "g"):
             assert_array_equal(
                 getattr(getattr(control, name), field),
                 getattr(getattr(active, name), field),
             )
+    assert_array_equal(control.gc_mu_a, np.zeros(2))
     assert_array_equal(control.deposition.mu_a, control.carcinoma.mu_a)
+    assert np.all(active.gc_mu_a > control.gc_mu_a)
+    assert np.all(active.deposition.mu_a > control.deposition.mu_a)
     assert_array_equal(active.deposition.mu_s, control.deposition.mu_s)
     assert_array_equal(active.deposition.g, control.deposition.g)
     assert_allclose(active.gc_mu_a, 0.3 * (150 / 64.5) * np.array([20, 5]))
 
 
+@pytest.mark.parametrize(
+    "eta", [0, 0.3, 1, np.float32(0.3), np.float64(0.7), np.int64(1)]
+)
+def test_returned_properties_retain_eta(data, parameters, eta):
+    result = compose_optical_properties(680, data, parameters, eta=eta)
+    assert result.eta == eta
+    assert result.parameters is parameters
+    assert not hasattr(parameters, "eta")
+
+
+def test_unit_eta_matches_hb_anchor(data, parameters):
+    # Deliberately use PA(anchor) != 1 to verify the relative normalization.
+    data = replace(data, gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 2, 0.5]))
+    result = compose_optical_properties([680, 900], data, parameters, eta=1.0)
+    assert parameters.gc_anchor_wavelength_nm == 680
+    assert_allclose(result.gc_mu_a[0], parameters.total_hemoglobin_mol_m3 * 20)
+    assert_allclose(
+        result.gc_mu_a[1], parameters.total_hemoglobin_mol_m3 * 20 * 0.5 / 2
+    )
+
+
+def test_eta_is_required_and_keyword_only(data, parameters):
+    with pytest.raises(TypeError, match="eta"):
+        compose_optical_properties(680, data, parameters)
+    with pytest.raises(TypeError):
+        compose_optical_properties(680, data, parameters, 0.3)
+
+
+@pytest.mark.parametrize("eta", [-0.1, 1.1, np.nan, np.inf, -np.inf])
+def test_invalid_eta_range(data, parameters, eta):
+    with pytest.raises(ValueError, match="eta"):
+        compose_optical_properties(680, data, parameters, eta=eta)
+
+
+@pytest.mark.parametrize(
+    "eta",
+    [
+        True,
+        False,
+        np.bool_(True),
+        np.bool_(False),
+        "0.3",
+        None,
+        0.3 + 0j,
+        [0.3],
+        np.array([0.3]),
+        np.array(0.3),
+    ],
+)
+def test_invalid_eta_type(data, parameters, eta):
+    with pytest.raises(TypeError, match="eta"):
+        compose_optical_properties(680, data, parameters, eta=eta)
+
+
 def test_policy_and_retained_support(data, parameters):
     with pytest.raises(ValueError, match="support"):
         compose_optical_properties(
-            944, data, replace(parameters, extrapolation="error")
+            944, data, replace(parameters, extrapolation="error"), eta=0.3
         )
     # A constant synthetic PA shape avoids unphysical polynomial extrapolation.
     data = replace(data, gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 1, 1]))
-    result = compose_optical_properties(944, data, parameters)
+    result = compose_optical_properties(944, data, parameters, eta=0.3)
     assert result.source_support_nm["adipose_reduced_scattering"] == (600, 900)
     assert result.parameters.extrapolation == "pchip"
     with pytest.raises(TypeError):
@@ -119,7 +176,7 @@ def test_policy_and_retained_support(data, parameters):
 def test_zero_gc_anchor_is_rejected(data, parameters):
     data = replace(data, gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 0, 1]))
     with pytest.raises(ValueError, match="anchor"):
-        compose_optical_properties(680, data, parameters)
+        compose_optical_properties(680, data, parameters, eta=0.3)
 
 
 def test_invalid_source_type_and_extrapolated_g(data, parameters):
@@ -131,13 +188,13 @@ def test_invalid_source_type_and_extrapolated_g(data, parameters):
         gc_normalized_pa=PchipSpectrum([600, 680, 900], [1, 1, 1]),
     )
     with pytest.raises(ValueError, match="0 <= g < 1"):
-        compose_optical_properties(944, data, parameters)
+        compose_optical_properties(944, data, parameters, eta=0.3)
 
 
 @pytest.mark.parametrize("query", [[], [[680]], np.nan, 0])
 def test_invalid_composition_queries(data, parameters, query):
     with pytest.raises(ValueError):
-        compose_optical_properties(query, data, parameters)
+        compose_optical_properties(query, data, parameters, eta=0.3)
 
 
 def test_patient1_fractions_are_preserved_without_renormalization():
@@ -184,11 +241,9 @@ def test_fraction_bounds_are_validated_independently(parameters, field, value):
     "change",
     [
         {"oxygen_saturation": 1.1},
-        {"eta": -1},
         {"total_hemoglobin_mol_m3": np.inf},
         {"blood_water_fraction": -0.1},
         {"gc_anchor_wavelength_nm": 0},
-        {"eta": True},
         {"extrapolation": "silent"},
     ],
 )
@@ -206,7 +261,7 @@ def test_invalid_material_properties(values):
 
 
 def test_maps_shape_background_and_deposition(data, parameters, geometry):
-    properties = compose_optical_properties(680, data, parameters)
+    properties = compose_optical_properties(680, data, parameters, eta=0.3)
     original = geometry.deposition_mask.copy()
     maps = build_optical_maps(geometry, properties)
     for field in ("mu_a", "mu_s", "g"):
@@ -219,7 +274,7 @@ def test_maps_shape_background_and_deposition(data, parameters, geometry):
         assert array[1, 1, 1] == getattr(properties.deposition, field)
     assert_array_equal(geometry.deposition_mask, original)
     control = build_optical_maps(
-        geometry, compose_optical_properties(680, data, replace(parameters, eta=0))
+        geometry, compose_optical_properties(680, data, parameters, eta=0.0)
     )
     assert_array_equal(maps.mu_s, control.mu_s)
     assert_array_equal(maps.g, control.g)
@@ -227,7 +282,7 @@ def test_maps_shape_background_and_deposition(data, parameters, geometry):
 
 
 def test_map_spectral_index(data, parameters, geometry):
-    properties = compose_optical_properties([680, 900], data, parameters)
+    properties = compose_optical_properties([680, 900], data, parameters, eta=0.3)
     maps = build_optical_maps(geometry, properties, wavelength_index=1)
     assert maps.wavelength_nm == 900
     assert maps.mu_a[0, 0, 0] == properties.blood.mu_a[1]
@@ -237,7 +292,7 @@ def test_map_spectral_index(data, parameters, geometry):
     with pytest.raises(ValueError):
         build_optical_maps(
             geometry,
-            compose_optical_properties(680, data, parameters),
+            compose_optical_properties(680, data, parameters, eta=0.3),
             wavelength_index=0,
         )
 
@@ -257,7 +312,9 @@ def test_map_invariants(data, parameters, geometry, invalid):
     else:
         geometry.vessel_mask = np.zeros((2, 2), dtype=bool)
     with pytest.raises(ValueError):
-        build_optical_maps(geometry, compose_optical_properties(680, data, parameters))
+        build_optical_maps(
+            geometry, compose_optical_properties(680, data, parameters, eta=0.3)
+        )
 
 
 @pytest.fixture
@@ -370,7 +427,9 @@ def test_catalog_loader_si_and_duplicate_mean(
     assert_allclose(data.blood_anisotropy.values, [0.7, 0.9])
     assert data.adipose_g == 0.8
     assert data.carcinoma_g == 0.9
-    assert_allclose(compose_optical_properties(680, data, parameters).blood.g, 0.7)
+    assert_allclose(
+        compose_optical_properties(680, data, parameters, eta=0.3).blood.g, 0.7
+    )
 
 
 def test_catalog_missing_and_wrong_units(catalog_root):

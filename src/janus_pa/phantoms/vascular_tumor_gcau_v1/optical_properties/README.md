@@ -5,7 +5,7 @@ The pipeline is:
 ```text
 curated optical tables + parameters.toml
     -> load_optical_data / load_optical_parameters
-    -> compose_optical_properties(requested wavelengths)
+    -> compose_optical_properties(requested wavelengths, ..., eta=...)
     -> three base materials + additive GC absorption
 geometry masks + composition + wavelength index
     -> build_optical_maps -> mu_a, mu_s, g (x, y, z)
@@ -14,8 +14,6 @@ geometry masks + composition + wavelength index
 ## Use
 
 ```python
-from dataclasses import replace
-
 from janus_pa.phantoms.vascular_tumor_gcau_v1.build_geometry import build_geometry
 from janus_pa.phantoms.vascular_tumor_gcau_v1.optical_properties import (
     build_optical_maps,
@@ -25,8 +23,9 @@ from janus_pa.phantoms.vascular_tumor_gcau_v1.optical_properties import (
 )
 
 data = load_optical_data()
-parameters = replace(load_optical_parameters(), eta=0.30)
-properties = compose_optical_properties([810.0, 944.0], data, parameters)
+parameters = load_optical_parameters()
+properties = compose_optical_properties([810.0, 944.0], data, parameters, eta=0.30)
+assert properties.eta == 0.30
 geometry = build_geometry()
 maps_810 = build_optical_maps(geometry, properties, wavelength_index=0)
 maps_944 = build_optical_maps(geometry, properties, wavelength_index=1)
@@ -106,11 +105,13 @@ describe the exact same physical sample. Friebel-derived scattering/g remain
 unchanged; no oxygenation or hematocrit adjustment is inferred from the nominal
 absorption composition.
 
-`parameters.toml` also contains the GC anchor 680 nm, eta, and extrapolation
-policy. Eta defaults to zero
-as a baseline control; this is a new explicit default, not a uniquely inferred
-historical setting. The audited notebooks used a sweep and differing selected
-values, including 0.30 and 0.90. Use `dataclasses.replace` for experiment choices.
+`parameters.toml` also contains the GC anchor 680 nm and extrapolation policy.
+`eta` is an experimental input and is absent from both this table and
+`OpticalParameters`. It is a required keyword-only argument of
+`compose_optical_properties`, with no default: pass `eta=0.0` deliberately for
+the control. It must be a finite real numeric scalar in [0, 1]; booleans are
+rejected. Each returned `PhantomOpticalProperties` retains the supplied loading
+factor in `properties.eta`, alongside the phantom parameter snapshot.
 
 Ghosh's source values (normal 0.88, malignant 0.96) are loaded from the catalog.
 Mapping normal to adipose and malignant to carcinoma, and holding them constant
@@ -125,10 +126,42 @@ policy to `"error"` to reject any unsupported spectral query, including the GC
 anchor. Extrapolation never clips negative coefficients or invalid g; physical
 validation rejects them. Ghosh's constant mapping is a separate model assumption.
 
-GC uses `kappa_Hb(anchor) * PA(lambda) / PA(anchor)` and effective concentration
-`eta * C_tHb`. The anchor PA must be positive. This is an effective phantom
-model, not measured absolute nanoparticle extinction or calibrated nanoparticle
-concentration. It adds absorption without displacing carcinoma components.
+## Effective GC loading and planned experiment
+
+The available GC-AuNP data provide a relative PA spectral shape `P_N(lambda)`.
+Hb at 680 nm defines its effective optical reference scale:
+
+```text
+kappa_GC_eff(lambda) = kappa_Hb(680 nm) * P_N(lambda) / P_N(680 nm)
+C_GC_eff(eta) = eta * C_tHb,  0 <= eta <= 1
+mu_a_GC(lambda; eta) = eta * C_tHb * kappa_GC_eff(lambda)
+```
+
+The anchor PA must be positive. `eta` is an **effective contrast-agent loading
+factor**. The Hb anchoring is a modeling reference; it does not constitute an
+absolute nanoparticle molar-extinction or concentration calibration. Dumani
+workbook-to-experiment attribution and absolute PA calibration remain unresolved.
+At `eta=1`, the effective concentration scale equals the nominal total-Hb
+reference concentration and `mu_a_GC(680 nm) = C_tHb * kappa_Hb(680 nm)`.
+This does **not** imply an actual GC-AuNP concentration of 2.32558 mol/m^3.
+No physical nanoparticle molarity can be inferred from this effective scale
+without an independent absolute calibration.
+
+GC adds absorption without displacing carcinoma components. At `eta=0`, its
+contribution is zero and deposition absorption equals carcinoma absorption.
+Changing `eta` leaves the background, carcinoma and blood base properties,
+all scattering coefficients `mu_s`, and anisotropy `g` unchanged.
+
+The planned sweep is `eta = 0:0.1:1` (0.0, 0.1, ..., 1.0): **11 loading
+conditions of the same phantom realization**, with the same geometry, masks,
+and tissue composition. Changing `eta` changes `mu_a`, so optical transport
+must be recomputed for each loading condition. Fluence depends on absorption;
+therefore `p0` cannot be obtained by simple linear rescaling of a single
+transport result. The sweep is documented here as a planned experiment; this
+module does not run experiments, execute Monte Carlo loops, or create 11
+phantom files.
+
+## Spatial assignment
 
 Vessel and tumor masks must be disjoint. Deposition must be contained in tumor.
 Overlaps fail; no precedence rule silently repairs them. Background is the

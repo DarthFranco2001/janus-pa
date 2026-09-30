@@ -13,6 +13,7 @@ import json
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
+from numbers import Real
 from pathlib import Path
 from types import MappingProxyType
 
@@ -35,6 +36,15 @@ def _physical(values: ArrayLike, name: str, *, anisotropy: bool = False) -> None
         raise ValueError(f"{name} must satisfy 0 <= g < 1.")
 
 
+def _validate_eta(eta: float) -> float:
+    """Validate an experimental effective contrast-agent loading factor."""
+    if isinstance(eta, (bool, np.bool_)) or not isinstance(eta, Real):
+        raise TypeError("eta must be a real numeric scalar; booleans are invalid.")
+    if not 0 <= eta <= 1 or not np.isfinite(float(eta)):
+        raise ValueError("eta must be finite and satisfy 0 <= eta <= 1.")
+    return float(eta)
+
+
 def _readonly(values: ArrayLike) -> NDArray[np.float64]:
     array = np.array(values, dtype=float, copy=True)
     array.setflags(write=False)
@@ -53,7 +63,6 @@ class OpticalParameters:
     carcinoma_fat_fraction: float
     blood_water_fraction: float
     gc_anchor_wavelength_nm: float
-    eta: float
     extrapolation: ExtrapolationPolicy
 
     def __post_init__(self) -> None:
@@ -282,6 +291,7 @@ class PhantomOpticalProperties:
 
     Every property has the query shape: scalar () or one-dimensional (N,).
     Deposition is a view of the effective composition, not a fourth base tissue.
+    eta records the experimental effective contrast-agent loading factor.
     """
 
     wavelengths_nm: NDArray[np.float64]
@@ -291,8 +301,10 @@ class PhantomOpticalProperties:
     gc_mu_a: NDArray[np.float64]
     parameters: OpticalParameters
     source_support_nm: Mapping[str, tuple[float, float]]
+    eta: float
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "eta", _validate_eta(self.eta))
         wave = _readonly(self.wavelengths_nm)
         if (
             wave.ndim > 1
@@ -331,14 +343,19 @@ def compose_optical_properties(
     wavelengths_nm: ArrayLike,
     data: OpticalData,
     parameters: OpticalParameters,
+    *,
+    eta: float,
 ) -> PhantomOpticalProperties:
     """Evaluate the phantom at supplied wavelengths, without I/O.
 
+    eta is a required effective contrast-agent loading factor in [0, 1].
+    Pass eta=0 explicitly for the control; the returned properties retain eta.
     GC effective kappa = kappa_Hb(anchor) * PA(lambda)/PA(anchor), and
     c_GC_eff = eta*c_total_Hb. This is an effective phantom model, not measured
     absolute nanoparticle extinction or a calibrated nanoparticle concentration.
     The unresolved Dumani provenance/calibration is not reinterpreted.
     """
+    eta = _validate_eta(eta)
     wave = np.asarray(wavelengths_nm, dtype=float)
     if (
         wave.ndim > 1
@@ -403,7 +420,7 @@ def compose_optical_properties(
     if pa_anchor <= 0:
         raise ValueError("GC normalized PA must be positive at the anchor wavelength.")
     gc_kappa = evaluate(data.hb, anchor) * evaluate(data.gc_normalized_pa) / pa_anchor
-    gc_mu_a = molar_absorption(gc_kappa, parameters.eta * total_hb)
+    gc_mu_a = molar_absorption(gc_kappa, eta * total_hb)
     return PhantomOpticalProperties(
         wave,
         adipose,
@@ -412,4 +429,5 @@ def compose_optical_properties(
         gc_mu_a,
         parameters,
         data.source_support_nm,
+        eta=eta,
     )
