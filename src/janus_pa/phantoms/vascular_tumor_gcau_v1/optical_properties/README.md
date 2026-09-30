@@ -152,11 +152,25 @@ prediction beyond that support**. The analytic equation does not establish
 unlimited spectral validity, and its evaluation is independent of the tabulated
 source extrapolation policy.
 
-Ghosh's source values (normal 0.88, malignant 0.96) are loaded unchanged from the
-catalog. Normal breast maps to internal background/adipose and malignant breast
-to carcinoma. Each is held constant with wavelength beyond the measured 632 nm.
-This remains a separate phantom assumption when converting reduced to total
-scattering. Xu is not used.
+### Breast anisotropy: constant Ghosh phantom assumptions
+
+The loader reads Ghosh's source values unchanged from the curated catalog:
+
+- Normal breast maps to internal background/adipose: `g = 0.88`.
+- Malignant breast maps to carcinoma/tumor: `g = 0.96`.
+
+Both are wavelength-independent phantom assumptions. The source estimates are
+at 632 nm; they are **not measurements at the active NIR wavelengths 810/944 nm**.
+The tissue mapping is also a model adaptation, not an equivalence of source
+labels. The [Ghosh provenance](../../../../../data/optical_properties/sources/ghosh_2001_breast_anisotropy/metadata.toml)
+is separate from the Peters/Jacques reduced-scattering provenance. The active
+model combines Jacques Eq. 1 `mu_s_prime(lambda)` with these constant Ghosh
+values through `mu_s(lambda) = mu_s_prime(lambda) / (1 - g)`.
+
+[Xu 2017](../../../../../data/optical_properties/sources/xu_2017_pprm_breast/metadata.toml)
+is retained only as provenance and a possible future full-scattering-model
+alternative. PPRM is not implemented or used in this version, and Xu-derived
+`g(lambda)` is not mixed with the Jacques/Peters reduced-scattering model.
 
 ### Tabulated source support
 

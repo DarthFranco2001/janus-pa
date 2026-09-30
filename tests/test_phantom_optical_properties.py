@@ -1,4 +1,4 @@
-"""Synthetic data only: private numerical tables are not test fixtures."""
+"""Self-contained fixtures: private numerical tables are not required."""
 
 import csv
 import json
@@ -324,7 +324,7 @@ def test_map_invariants(data, parameters, geometry, invalid):
 
 @pytest.fixture
 def catalog_root(tmp_path):
-    """Create a tiny invented catalog with canonical column names and units."""
+    """Synthetic spectra/fits and active Ghosh assumptions, in canonical units."""
     specs = [
         (
             "prahl_1998_hemoglobin",
@@ -374,14 +374,14 @@ def catalog_root(tmp_path):
             "normal_breast_anisotropy",
             "anisotropy",
             "1",
-            [0.8],
+            [0.88],
         ),
         (
             "ghosh_2001_breast_anisotropy",
             "malignant_breast_anisotropy",
             "anisotropy",
             "1",
-            [0.9],
+            [0.96],
         ),
     ]
     domain = tmp_path / "optical_properties"
@@ -444,8 +444,8 @@ def test_catalog_loader_si_and_duplicate_mean(
     assert_array_equal(data.hb.values, [20, 30])
     assert_array_equal(data.blood_scattering.values, [1200, 1400])
     assert_allclose(data.blood_anisotropy.values, [0.7, 0.9])
-    assert data.adipose_g == 0.8
-    assert data.carcinoma_g == 0.9
+    assert data.adipose_g == 0.88
+    assert data.carcinoma_g == 0.96
     assert_allclose(
         compose_optical_properties(680, data, parameters, eta=0.3).blood.g, 0.7
     )
@@ -505,8 +505,8 @@ def test_analytic_breast_fit_si_support_and_944(catalog_root, parameters):
     wave = np.array([680.0, 810.0, 944.0])
     result = compose_optical_properties(wave, data, parameters, eta=0.3)
     for name, amplitude, exponent, g in (
-        ("adipose", 1000.125, 0.5, 0.8),
-        ("carcinoma", 2000.375, 1.5, 0.9),
+        ("adipose", 1000.125, 0.5, 0.88),
+        ("carcinoma", 2000.375, 1.5, 0.96),
     ):
         fit = getattr(data, f"{name}_reduced_scattering")
         assert fit.a_m_inv == amplitude  # Already SI; no second factor of 100.

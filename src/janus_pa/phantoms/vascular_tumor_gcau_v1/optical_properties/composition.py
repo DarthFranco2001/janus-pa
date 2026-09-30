@@ -136,8 +136,11 @@ class BreastScatteringFit:
 class OpticalData:
     """Curated spectra received directly or loaded from the local catalog.
 
-    The phantom maps Ghosh normal breast to adipose and malignant breast to
-    carcinoma, holding both measured scalar values constant at all wavelengths.
+    The phantom maps curated Ghosh normal breast to background/adipose and
+    malignant breast to carcinoma. Both scalar values are held constant as
+    wavelength-independent phantom assumptions, not measurements at 810/944 nm.
+    Their provenance is separate from Peters/Jacques reduced scattering;
+    total scattering is mu_s_prime/(1-g). Xu/PPRM is not used.
     Blood-g duplicate wavelengths must already have been averaged before
     constructing its PchipSpectrum; load_optical_data performs that step.
     """
