@@ -1,0 +1,72 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "wang_2010_breast_composition"
+title = "Wang breast tissue composition"
+audit_date = "2026-09-30"
+summary = "Published reconstructed patient-region composition, kept separate from historical phantom mixture choices."
+evidence_basis = "Primary publication and/or distributor checked on 2026-09-30; individual evidence records distinguish user accounts and model choices."
+evidence_limit = "Scientific checks do not establish redistribution permission. Earlier conversations are not independent evidence."
+caveats = ["These are reconstructed patient-region properties, not universal physiological constants or pure component spectra.", "Preserve independent reported means and SD without enforcing concentration sums or water/lipid closure.", "The historical water/fat choices were attributed to Wang by the explicit user account. Numerical similarity is not evidence of an exact normalization or rounding procedure."]
+unresolved = ["The exact historical normalization/rounding procedure is not established; model choices are recorded separately.", "Any future redistribution requires separate review."]
+
+[[references]]
+id = "wang_2010"
+role = "primary_publication"
+citation = "J. Wang, B. W. Pogue, S. Jiang and K. D. Paulsen. Near-infrared tomography of breast cancer hemoglobin, water, lipid, and scattering using combined frequency domain and cw measurement. Optics Letters 35(1), 82–84 (2010)."
+doi = "10.1364/OL.35.000082"
+canonical_url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2912606/"
+publisher = "Optical Society of America"
+
+[[files]]
+id = "table2_transcription"
+role = "authored_primary_table_transcription"
+original_filename = "table2_composition_transcription.json"
+repository_raw_path = "data/tissue_composition/raw/wang_2010_breast_composition/table2_composition_transcription.json"
+sha256 = "2878fc2fb6df47ee57d6c7bf102bab7dcddc5b9c793687146f10e5588bf3ae93"
+byte_count = 3488
+source_url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2912606/"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[datasets]]
+id = "table2_patient_composition"
+file_id = "table2_transcription"
+property = "reconstructed_tissue_composition"
+original_units = "hemoglobin: micromol/L; saturation and volume fractions: percent"
+sample_count = 6
+data_status = ["reported_reconstruction", "transcribed"]
+publish_extracted_data_now = false
+extracted_data_redistribution_status = "uncertain"
+primary_reference_id = "wang_2010"
+locator = "Table 2, three patients, background and tumor; composition columns and reported SD only"
+curated_repository_path = "data/tissue_composition/curated/wang_2010_breast_composition/table2_patient_composition.csv"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Source-preserving extraction and explicit unit conversion, including published parameters and statistics."
+derived_semantics = "Historical model assumptions and validation artifacts, recorded separately."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Local private layers maintained with scripts/data_catalog.py; no simulation changes."
+
+[[verification]]
+kind = "primary_publication"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2912606/"
+locator = "Table 2 and paragraph before Figure 3: patient 1 corresponds to Figure 3 invasive ductal carcinoma"
+checked_date = "2026-09-30"
+
+[user_account]
+repository_path = "data/optical_properties/raw/recovery_package/work_update_janus_pa_data.md"
+sha256 = "90346e0373d2d10007d84424e6555c0a1feb1be5344ec1b95947f8cddd17384a"
+kind = "explicit_user_account"
+scope = "Historical attribution and digitization account, not independent publication evidence."

@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "hale_querry_1973_water"
 title = "Hale–Querry water absorption via OMLC"
 audit_date = "2026-09-29"
 summary = "An OMLC absorption table based on the Hale–Querry compilation of water optical constants; the article and recovered TXT describe different representations."
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["The publication reports dimensionless n and k; the recovered TXT reports mu_a in cm^-1.", "mu_a = 4*pi*k/lambda requires coherent units. The exact historical transformation producing OMLC rows remains unresolved.", "The full spectrum must not be classified as direct measurements made by Hale and Querry.", "A value tabulated at 810 nm in the TXT is not proof of tabulation at that wavelength in the original article."]
+caveats = ["The publication reports dimensionless n and k; the recovered TXT reports mu_a in cm^-1.", "mu_a = 4*pi*k/lambda requires coherent units. The exact historical transformation producing OMLC rows remains unresolved.", "The full spectrum must not be classified as direct measurements made by Hale and Querry.", "A value tabulated at 810 nm in the TXT is not proof of tabulation at that wavelength in the original article.", "The recovered file already supplies absorption; multiply cm^-1 by 100 only. Do not apply 4*pi*k/lambda again."]
 unresolved = ["Document the exact OMLC transformation and row provenance.", "Resolve redistribution permission for the TXT and extracted numerical table."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "hale_querry_1973"
@@ -45,13 +46,14 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
 rights_rationale = "The audit found no dataset-specific redistribution license in the TXT or OMLC data page. Article access or article licensing does not automatically cover the OMLC transformation."
 rights_evidence_urls = ["https://omlc.org/spectra/water/data/hale73.txt"]
 extracted_data_redistribution_status = "uncertain"
 format = "text"
 distributor_filename = "hale73.txt"
+repository_raw_path = "data/optical_properties/raw/hale_querry_1973_water/hale_querry_water_absorption.txt"
 
 [[datasets]]
 id = "water_absorption"
@@ -80,6 +82,9 @@ wavelength_coverage_status = "verified_in_recovered_package"
 wavelength_units = "nm"
 wavelength_min = 200
 wavelength_max = 200000
+temperature_c = 25
+measurement_scope = "Compiled optical constants; distributor supplies an absorption representation."
+conversion_factor = 100
 
 [documentation]
 publish_now = true
@@ -92,4 +97,10 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."
+
+[[verification]]
+kind = "distributor_primary_abstract"
+url = "https://omlc.org/spectra/water/abs/hale73.html"
+locator = "Abstract: water at 25 degrees C; manually smoothed literature compilation and Kramers–Kronig analysis"
+checked_date = "2026-09-30"

@@ -24,3 +24,11 @@ results/
 /data/optical_properties/raw/
 /data/optical_properties/curated/
 /data/optical_properties/derived/
+
+# Private scientific originals, extracted tables and derived artifacts
+/data/tissue_composition/raw/
+/data/tissue_composition/curated/
+/data/tissue_composition/derived/
+/data/geometry/raw/
+/data/geometry/curated/
+/data/geometry/derived/

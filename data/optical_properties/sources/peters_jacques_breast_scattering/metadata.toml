@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "peters_jacques_breast_scattering"
 title = "Peters breast scattering via Jacques / OMLC"
 audit_date = "2026-09-29"
 summary = "Two three-point breast reduced-scattering entries attributed to Peters (1990) in the Jacques (2013) compilation distributed by OMLC. Both entries share one recovered MAT file."
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["The MAT identifies Peters et al 1990 as the reference for both selected entries. They must not be attributed to Ghosh.", "Jacques combines tabulated and digitized sources without identifying the method for these individual entries; digitized remains unknown.", "The recovered support is 540–900 nm, despite the broader range of the Peters study. Evaluation at 944 nm extrapolates the three recovered points.", "The abafm fields contain fitted model parameters and are not additional measured spectral samples.", "mu_s = mu_s_prime / (1 - g) is a model derivation using separately sourced anisotropy. Preserve the Peters/Jacques and Ghosh provenance independently."]
+caveats = ["The MAT identifies Peters et al 1990 as the reference for both selected entries. They must not be attributed to Ghosh.", "Jacques combines tabulated and digitized sources without identifying the method for these individual entries; digitized remains unknown.", "The recovered support is 540–900 nm, despite the broader range of the Peters study. Evaluation at 944 nm extrapolates the three recovered points.", "The abafm fields contain fitted model parameters and are not additional measured spectral samples.", "mu_s = mu_s_prime / (1 - g) is a model derivation using separately sourced anisotropy. Preserve the Peters/Jacques and Ghosh provenance independently.", "The full compilation is cataloged under jacques_2013_tissue_review. Peters identifiers and selected CSV paths remain stable; the original MAT is stored only once."]
 unresolved = ["Identify the exact primary table or figure and extraction method for all six selected points.", "Verify specimen conditions for the selected entries.", "Resolve MAT redistribution permission and separately assess the selected numerical subset."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "peters_1990"
@@ -45,12 +46,13 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
 rights_rationale = "No explicit MAT redistribution license was located. The complete compilation includes many other sources. Rights for six selected numerical facts require a separate assessment from redistribution of the full MAT."
 rights_evidence_urls = ["https://omlc.org/news/dec14/Jacques_PMB2013/index.html"]
 extracted_data_redistribution_status = "uncertain"
 format = "MATLAB MAT"
+repository_raw_path = "data/optical_properties/raw/peters_jacques_breast_scattering/table1_JacquesPMB2013.mat"
 
 [[datasets]]
 id = "breast_adipose_reduced_scattering"
@@ -121,4 +123,9 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."
+
+[[relationships]]
+source_id = "jacques_2013_tissue_review"
+relation = "parent_source"
+metadata_path = "data/optical_properties/sources/jacques_2013_tissue_review/metadata.toml"

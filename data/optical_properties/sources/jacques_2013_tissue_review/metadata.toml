@@ -1,0 +1,202 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "jacques_2013_tissue_review"
+title = "Jacques tissue optical-property review tables"
+audit_date = "2026-09-30"
+summary = "Full OMLC-distributed Tables 1–3; individual fits, source samples, aggregate statistics and composition retain separate schemas."
+evidence_basis = "Primary publication and/or distributor checked on 2026-09-30; individual evidence records distinguish user accounts and model choices."
+evidence_limit = "Scientific checks do not establish redistribution permission. Earlier conversations are not independent evidence."
+caveats = ["Each entry retains its own reference label; the compilation must not be attributed wholesale to Peters.", "Table-local indices are not cross-table tissue identifiers.", "Both published fit parameter sets are retained as alternatives; no fit is selected or evaluated.", "Rounded CSV coefficients are checked against full MAT precision with half-last-digit tolerance.", "Unavailable -1/na values become empty fields; genuine zeros remain zero.", "Predictions beyond each record's sample support are extrapolated, including 944 nm for the Peters breast subset."]
+unresolved = ["The compilation does not identify the extraction method and conditions for every underlying primary record.", "Primary bibliography labels are preserved verbatim; ambiguous individual citations have not been expanded by guessing.", "Redistribution of the compilation and extracted tables has not been authorized in this update."]
+
+[[references]]
+id = "jacques_2013"
+role = "secondary_compilation"
+citation = "S. L. Jacques. Optical properties of biological tissues: a review. Physics in Medicine & Biology 58, R37–R61 (2013)."
+doi = "10.1088/0031-9155/58/11/R37"
+canonical_url = "https://omlc.org/news/dec14/Jacques_PMB2013/index.html"
+publisher = "IOP Publishing"
+distributor = "OMLC"
+
+[[files]]
+id = "table1_csv"
+role = "distributor_source_file"
+original_filename = "table1_JacquesPMB2013.csv"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/table1_JacquesPMB2013.csv"
+sha256 = "cd2dbcefa903452c374633101a1d30e511f8657b8240a49b5ed8d3df0eb2aff7"
+byte_count = 4460
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table1_JacquesPMB2013.csv"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[files]]
+id = "table1_mat"
+role = "distributor_source_file"
+original_filename = "table1_JacquesPMB2013.mat"
+repository_raw_path = "data/optical_properties/raw/peters_jacques_breast_scattering/table1_JacquesPMB2013.mat"
+sha256 = "ea8c8d6af30c8652a374cc7d37c83433ec4d713a350abfd1ff0a7f9f434a4fdb"
+byte_count = 15810
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table1_JacquesPMB2013.mat"
+distributor_identity_rechecked_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+acquisition_date_status = "Recovered previously; distributor byte identity rechecked 2026-09-30"
+storage_note = "Shared existing original; no duplicate created."
+
+[[files]]
+id = "table2_csv"
+role = "distributor_source_file"
+original_filename = "table2_JacquesPMB2013.csv"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/table2_JacquesPMB2013.csv"
+sha256 = "66b8ed58e6dfdc52443cd3f19da30be7a55faf2a85c13769151d0df22da23582"
+byte_count = 1416
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table2_JacquesPMB2013.csv"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[files]]
+id = "table2_mat"
+role = "distributor_source_file"
+original_filename = "table2_JacquesPMB2013.mat"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/table2_JacquesPMB2013.mat"
+sha256 = "d80d0d49028a58b7f7b2254473e95f1343034d506cebb8956a2f569d26e312a8"
+byte_count = 1365
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table2_JacquesPMB2013.mat"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[files]]
+id = "table3_csv"
+role = "distributor_source_file"
+original_filename = "table3_JacquesPMB2013.csv"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/table3_JacquesPMB2013.csv"
+sha256 = "b7baf94dfe1af0aafafaa8895fa1cb08292af35af2c3b21394e89dc9a7af9c12"
+byte_count = 4439
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table3_JacquesPMB2013.csv"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[files]]
+id = "table3_mat"
+role = "distributor_source_file"
+original_filename = "table3_JacquesPMB2013.mat"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/table3_JacquesPMB2013.mat"
+sha256 = "fcc5e4ad84bfd73ba0663b87a938d1ea499082cd29caa9e563e99373f4c5bb2b"
+byte_count = 3358
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/table3_JacquesPMB2013.mat"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[files]]
+id = "distributor_html"
+role = "distributor_documentation"
+original_filename = "jacques_index.html"
+repository_raw_path = "data/optical_properties/raw/jacques_2013_tissue_review/jacques_index.html"
+sha256 = "b39c70713e30fd0feec21cf19b3d9ff62eec015c4feb96de68c231c81dfb53dd"
+byte_count = 8951
+source_url = "https://omlc.org/news/dec14/Jacques_PMB2013/index.html"
+acquisition_date = "2026-09-30"
+license_status = "not_reviewed_in_this_update"
+redistribution_status = "uncertain"
+include_original_in_git = "no"
+publish_now = false
+extracted_data_redistribution_status = "uncertain"
+rights_rationale = "Kept local under the existing conservative publication policy; scientific verification supplies no new redistribution permission."
+
+[[datasets]]
+id = "table1_published_scattering_fits"
+file_id = "table1_mat"
+property = "published_scattering_fit_parameters"
+original_units = "a and a_prime: cm^-1; b, f_ray and b_mie: dimensionless"
+sample_count = 56
+data_status = ["published_fit"]
+publish_extracted_data_now = false
+extracted_data_redistribution_status = "uncertain"
+primary_reference_id = "jacques_2013"
+locator = "Table 1; MAT arrays with source order preserved"
+curated_repository_path = "data/optical_properties/curated/jacques_2013_tissue_review/table1_published_scattering_fits.csv"
+
+[[datasets]]
+id = "table1_reduced_scattering_samples"
+file_id = "table1_mat"
+property = "reduced_scattering_coefficient"
+original_units = "cm^-1"
+sample_count = 942
+data_status = ["compiled"]
+publish_extracted_data_now = false
+extracted_data_redistribution_status = "uncertain"
+primary_reference_id = "jacques_2013"
+locator = "Table 1; MAT arrays with source order preserved"
+curated_repository_path = "data/optical_properties/curated/jacques_2013_tissue_review/table1_reduced_scattering_samples.csv"
+
+[[datasets]]
+id = "table2_parameter_statistics"
+file_id = "table2_mat"
+property = "aggregate_parameter_statistics"
+original_units = "amplitude mean/SD: cm^-1; other mean/SD: dimensionless; counts: integer"
+sample_count = 35
+data_status = ["compiled"]
+publish_extracted_data_now = false
+extracted_data_redistribution_status = "uncertain"
+primary_reference_id = "jacques_2013"
+locator = "Table 2; MAT arrays with source order preserved"
+curated_repository_path = "data/optical_properties/curated/jacques_2013_tissue_review/table2_parameter_statistics.csv"
+group_count = 7
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Source-preserving extraction and explicit unit conversion, including published parameters and statistics."
+derived_semantics = "Historical model assumptions and validation artifacts, recorded separately."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Local private layers maintained with scripts/data_catalog.py; no simulation changes."
+
+[[relationships]]
+source_id = "peters_jacques_breast_scattering"
+relation = "specific_primary_subset"
+metadata_path = "data/optical_properties/sources/peters_jacques_breast_scattering/metadata.toml"
+
+[[relationships]]
+source_id = "jacques_2013_tissue_composition"
+relation = "composition_view"
+metadata_path = "data/tissue_composition/sources/jacques_2013_tissue_composition/metadata.toml"
+
+[[verification]]
+kind = "distributor_files"
+url = "https://omlc.org/news/dec14/Jacques_PMB2013/index.html"
+locator = "Actual CSV and MAT link targets for Tables 1, 2 and 3; legend/readme inside MAT files"
+checked_date = "2026-09-30"

@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "prahl_1998_hemoglobin"
 title = "Prahl / OMLC hemoglobin extinction"
 audit_date = "2026-09-29"
 summary = "A secondary compilation of decadic molar extinction spectra for deoxygenated and oxygenated hemoglobin in water, supplied by Gratzer and Kollias and tabulated by Prahl."
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["This is a compilation, not one experiment conducted by Prahl.", "Identity with the TXT used by the historical MATLAB workflow has not been established.", "Conversion to Napierian absorption must include ln(10). For the stated units, kappa [m^2 mol^-1] = 0.1 * ln(10) * epsilon [cm^-1 M^-1]. Unit conversion alone is insufficient."]
+caveats = ["This is a compilation, not one experiment conducted by Prahl.", "Identity with the TXT used by the historical MATLAB workflow has not been established.", "Conversion to Napierian absorption must include ln(10). For the stated units, kappa [m^2 mol^-1] = 0.1 * ln(10) * epsilon [cm^-1 M^-1]. Unit conversion alone is insufficient.", "The checksum identifies the recovered HTML version used for curation. Missing historical MATLAB TXT identity does not block this explicitly identified dataset."]
 unresolved = ["No DOI identified for the OMLC page.", "Resolve file-specific and complete-spectrum redistribution permission.", "Identify underlying measurement protocols, temperature and pH.", "Establish whether this HTML matches the historical MATLAB input."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "prahl_1998"
@@ -36,12 +37,13 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
 rights_rationale = "The recovered HTML carries copyright SAP, 1998. The audit found no explicit redistribution license for the HTML or permission to republish the complete compilation. Public access does not establish permission."
 rights_evidence_urls = ["https://omlc.org/spectra/hemoglobin/summary.html"]
 extracted_data_redistribution_status = "uncertain"
 format = "HTML"
+repository_raw_path = "data/optical_properties/raw/prahl_1998_hemoglobin/prahl_hemoglobin_summary.html"
 
 [[datasets]]
 id = "hb_molar_extinction"
@@ -104,4 +106,4 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."

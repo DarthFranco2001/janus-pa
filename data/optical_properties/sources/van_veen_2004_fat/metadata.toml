@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "van_veen_2004_fat"
 title = "Van Veen mammalian-fat absorption"
 audit_date = "2026-09-29"
 summary = "The original, unrounded OMLC spectrum for purified oil from pig lard, associated with the 2004 OSA meeting paper."
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["This is fat.orig.txt, not the rounded whole-nanometer OMLC variant.", "The material is not directly measured human breast adipose tissue; assigning it to that tissue is a model assumption.", "Do not treat all 1023 rows as belonging to a single verified temperature."]
-unresolved = ["Verify the temperature or measurement combination represented by the recovered spectrum.", "Resolve TXT rights separately from proceedings-paper rights and numerical-spectrum rights."]
+caveats = ["This is fat.orig.txt, not the rounded whole-nanometer OMLC variant.", "The material is not directly measured human breast adipose tissue; assigning it to that tissue is a model assumption.", "Do not treat all 1023 rows as belonging to a single verified temperature.", "The published Figure 1 averages 37 and 60 degrees C. The exact original TXT is not explicitly tied to that average by a file-specific temperature statement."]
+unresolved = ["Confirm the exact measurement/temperature combination behind this unrounded downloadable TXT; the published figure average alone does not establish file identity.", "Resolve TXT rights separately from proceedings-paper rights and numerical-spectrum rights."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "van_veen_2004"
@@ -45,13 +46,14 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
 rights_rationale = "No explicit TXT redistribution license was located. OSA copyright on the proceedings paper does not determine who can authorize redistribution of this separate TXT."
 rights_evidence_urls = ["https://omlc.org/spectra/fat/", "https://opg.optica.org/abstract.cfm?uri=BIO-2004-SF4"]
 extracted_data_redistribution_status = "uncertain"
 format = "text"
 distributor_filename = "fat.orig.txt"
+repository_raw_path = "data/optical_properties/raw/van_veen_2004_fat/van_veen_fat_absorption_original.txt"
 
 [[datasets]]
 id = "fat_absorption"
@@ -79,6 +81,9 @@ wavelength_coverage_status = "verified_in_recovered_package"
 wavelength_units = "nm"
 wavelength_min = 428.905
 wavelength_max = 1097.92
+published_figure_temperatures_c = [37, 60]
+file_temperature_assignment = "unknown"
+scattering_correction = "Source reports scattering-corrected absorption; do not repeat this correction during ingestion."
 
 [documentation]
 publish_now = true
@@ -91,4 +96,16 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."
+
+[[verification]]
+kind = "primary_publication"
+url = "https://omlc.org/spectra/fat/vanveen04.pdf"
+locator = "Results, p.2 and Figure 1: scattering-corrected absorption of purified pig-lard oil, averaged over 37 and 60 degrees C"
+checked_date = "2026-09-30"
+
+[[verification]]
+kind = "distributor_documentation"
+url = "https://omlc.org/spectra/fat/"
+locator = "Spectrum description and original-data download link"
+checked_date = "2026-09-30"

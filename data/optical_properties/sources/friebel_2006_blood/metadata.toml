@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "friebel_2006_blood"
 title = "Friebel blood scattering and anisotropy"
 audit_date = "2026-09-29"
 summary = "Two recovered figure digitizations attributed to the Friebel human-blood study; these are not official publisher tables."
-evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_basis = "Recovered CSV bytes; primary article sections 2.1 and 3.4 and Figure 6 caption; explicit user digitization account in the supplied update."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
-caveats = ["The article range is 250–1100 nm; each recovered digitization has its own narrower support.", "Scattering is interpreted as mm^-1 by the historical model; the original figure axis still needs verification. The metadata keeps original_units unknown and records mm^-1 separately.", "Preserve all 58 anisotropy rows, including the repeated wavelength near 422.0301 nm. Averaging duplicate values is a later transformation, not a correction to the original.", "Historical parser details: semicolon delimiter, comma decimal separator; the misspelling blood_scaterring_spectra.csv is a historical alias only.", "The audit could not inspect the SPIE full text; abstract-level conditions do not establish the exact digitized curves."]
-unresolved = ["Identify exact figures and curves and confirm the 42.1% hematocrit attribution.", "Verify scattering units against the original figure axis.", "Identify digitizer, extraction date, uncertainty and CSV distributor.", "Verify temperature, oxygenation and sample preparation for the selected curves.", "Verify article-specific licensing and separate rights for the CSV digitizations and extracted numbers."]
+caveats = ["The article range is 250–1100 nm; each recovered digitization has its own narrower support.", "Preserve all 58 anisotropy rows, including the repeated wavelength near 422.0301 nm. Averaging duplicate values is a later transformation, not a correction to the original.", "Historical parser details: semicolon delimiter, comma decimal separator; the misspelling blood_scaterring_spectra.csv is a historical alias only.", "The user manually digitized blood scattering and anisotropy from Figure 6. Scattering source units are confirmed as mm^-1; convert to canonical m^-1 with factor 1000.", "Exact CSV-to-curve identity remains unresolved. Do not assign an iMCS, measured or comparison-curve label without quantitative confirmation.", "Section 3.4 says measured g in the 600–1100 nm interval does not exceed 0.97, whereas all 17 recovered rows in that interval exceed it. Preserve those rows and flag attribution for review; do not silently identify them as the measured curve."]
+unresolved = ["Identify exact digitized curves and establish their hematocrit/measurement versus comparison-curve identity, including the near-infrared anisotropy discrepancy.", "Digitization uncertainty is not quantified; extraction date, software and CSV distribution history are unknown.", "Article-specific and digitization redistribution permissions remain unresolved."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "friebel_2006"
@@ -36,15 +37,16 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
-rights_rationale = "The recovered CSV has no identified license or digitizer. Article-specific reuse terms, figure/curve identity and extraction authorship are unresolved. General SPIE policy does not establish CC BY for this 2006 article."
+rights_rationale = "Digitizer is user-confirmed, but that does not establish article, figure or CSV redistribution permission. Original conservative audit remains in force."
 rights_evidence_urls = ["https://doi.org/10.1117/1.2203659", "https://pubmed.ncbi.nlm.nih.gov/16822070/"]
 extracted_data_redistribution_status = "uncertain"
 format = "CSV"
 historical_filename_alias = "blood_scaterring_spectra.csv"
 distributor = "unknown"
 article_url = "https://doi.org/10.1117/1.2203659"
+repository_raw_path = "data/optical_properties/raw/friebel_2006_blood/blood_scattering_spectra.csv"
 
 [[files]]
 id = "blood_anisotropy_csv"
@@ -63,50 +65,56 @@ license_url = "unknown"
 permission_reference = "unknown"
 rights_holder = "unknown"
 redistribution_status = "uncertain"
-include_original_in_git = "uncertain"
+include_original_in_git = "no"
 publish_now = false
-rights_rationale = "The recovered CSV has no identified license or digitizer. Article-specific reuse terms, figure/curve identity and extraction authorship are unresolved. General SPIE policy does not establish CC BY for this 2006 article."
+rights_rationale = "Digitizer is user-confirmed, but that does not establish article, figure or CSV redistribution permission. Original conservative audit remains in force."
 rights_evidence_urls = ["https://doi.org/10.1117/1.2203659", "https://pubmed.ncbi.nlm.nih.gov/16822070/"]
 extracted_data_redistribution_status = "uncertain"
 format = "CSV"
 distributor = "unknown"
 article_url = "https://doi.org/10.1117/1.2203659"
+repository_raw_path = "data/optical_properties/raw/friebel_2006_blood/blood_anisotropy_spectra.csv"
 
 [[datasets]]
 id = "blood_scattering"
 file_id = "blood_scattering_csv"
 source_material_label = "Human blood"
 property = "scattering_coefficient"
-original_units = "unknown"
+original_units = "mm^-1"
 data_status = ["digitized"]
-digitized = "reported"
+digitized = true
 derived = "unknown"
 extracted_data_redistribution_status = "uncertain"
 publish_extracted_data_now = false
 locator = "Two-column CSV with semicolon delimiter and comma decimal separator"
 primary_reference_id = "friebel_2006"
 sample_count = 33
-figure = "unknown"
+figure = "Figure 6"
 curve_label = "unknown"
-digitizer = "unknown"
+digitizer = "User; manual digitization directly from published Figure 6"
 extraction_date = "unknown"
-digitization_uncertainty = "unknown"
-conditions_status = "partially_verified"
-conditions = "The article abstract reports flowing human blood at hematocrits 0.84% and 42.1%, integrating-sphere measurements and Monte Carlo inversion. It describes an effective Reynolds–McCormick phase function with alpha = 1.7 for 42.1%. Assignment of these CSV curves to 42.1% comes from historical files and is not verified against the figure."
+digitization_uncertainty = "not quantified"
+conditions_status = "publication conditions verified; exact CSV curve assignment unresolved"
+conditions = "Publication Figure 6: Hct 42.1%, oxygen saturation >99%, pH 7.4, 20 degrees C, wall shear rate 600 s^-1. Exact CSV-to-curve identity remains unresolved."
 publication_hematocrit_percent = [0.84, 42.1]
 historical_hematocrit_percent = 42.1
-hematocrit_assignment_status = "historical_attribution_unverified"
-temperature = "unknown"
-oxygenation = "unknown"
-sample_preparation = "unknown"
+hematocrit_assignment_status = "verified publication condition; exact CSV curve assignment unresolved"
+temperature = "20 degrees C; publication condition"
+oxygenation = "Above 99%; publication condition, independent of historical phantom saturation"
+sample_preparation = "Fresh healthy-donor erythrocytes centrifuged and washed three times in isotonic phosphate buffer (300 mosmol/L, pH 7.4) to remove plasma and free hemoglobin; diluted to target Hct, gas-equilibrated, stirred and measured under laminar flow."
 wavelength_coverage_status = "verified_in_recovered_package"
 wavelength_units = "nm"
 wavelength_min = 263.282
 wavelength_max = 1090.212
 wavelength_bounds_precision = "approximate; rounded from recovered digitization"
-original_units_status = "unverified_against_original_axis"
+original_units_status = "confirmed"
 historical_interpreted_units = "mm^-1"
 symbol = "mu_s"
+digitization_software = "unknown"
+canonical_units = "m^-1"
+conversion_factor = 1000
+digitization_method = "manual figure digitization"
+curve_attribution_status = "unresolved; quantitative confirmation required"
 
 [[datasets]]
 id = "blood_anisotropy"
@@ -115,26 +123,26 @@ source_material_label = "Human blood"
 property = "anisotropy_factor"
 original_units = "dimensionless"
 data_status = ["digitized"]
-digitized = "reported"
+digitized = true
 derived = "unknown"
 extracted_data_redistribution_status = "uncertain"
 publish_extracted_data_now = false
 locator = "Two-column CSV with semicolon delimiter and comma decimal separator"
 primary_reference_id = "friebel_2006"
 sample_count = 58
-figure = "unknown"
+figure = "Figure 6"
 curve_label = "unknown"
-digitizer = "unknown"
+digitizer = "User; manual digitization directly from published Figure 6"
 extraction_date = "unknown"
-digitization_uncertainty = "unknown"
-conditions_status = "partially_verified"
-conditions = "The article abstract reports flowing human blood at hematocrits 0.84% and 42.1%, integrating-sphere measurements and Monte Carlo inversion. It describes an effective Reynolds–McCormick phase function with alpha = 1.7 for 42.1%. Assignment of these CSV curves to 42.1% comes from historical files and is not verified against the figure."
+digitization_uncertainty = "not quantified"
+conditions_status = "publication conditions verified; exact CSV curve assignment unresolved"
+conditions = "Publication Figure 6: Hct 42.1%, oxygen saturation >99%, pH 7.4, 20 degrees C, wall shear rate 600 s^-1. Exact CSV-to-curve identity remains unresolved."
 publication_hematocrit_percent = [0.84, 42.1]
 historical_hematocrit_percent = 42.1
-hematocrit_assignment_status = "historical_attribution_unverified"
-temperature = "unknown"
-oxygenation = "unknown"
-sample_preparation = "unknown"
+hematocrit_assignment_status = "verified publication condition; exact CSV curve assignment unresolved"
+temperature = "20 degrees C; publication condition"
+oxygenation = "Above 99%; publication condition, independent of historical phantom saturation"
+sample_preparation = "Fresh healthy-donor erythrocytes centrifuged and washed three times in isotonic phosphate buffer (300 mosmol/L, pH 7.4) to remove plasma and free hemoglobin; diluted to target Hct, gas-equilibrated, stirred and measured under laminar flow."
 wavelength_coverage_status = "verified_in_recovered_package"
 wavelength_units = "nm"
 wavelength_min = 263.232
@@ -144,6 +152,9 @@ original_units_status = "verified"
 symbol = "g"
 unique_wavelength_count = 57
 duplicate_wavelength_nm_approx = 422.0301
+digitization_software = "unknown"
+digitization_method = "manual figure digitization"
+curve_attribution_status = "unresolved; quantitative confirmation required"
 
 [documentation]
 publish_now = true
@@ -156,4 +167,23 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."
+
+[user_account]
+repository_path = "data/optical_properties/raw/recovery_package/work_update_janus_pa_data.md"
+sha256 = "90346e0373d2d10007d84424e6555c0a1feb1be5344ec1b95947f8cddd17384a"
+kind = "explicit_user_account"
+scope = "Historical attribution and digitization account, not independent publication evidence."
+
+[[verification]]
+kind = "primary_publication_text"
+url = "https://doi.org/10.1117/1.2203659"
+access_url = "https://www.researchgate.net/publication/6963108_Determination_of_optical_properties_of_human_blood_in_the_spectral_range_250_to_1100_nm_using_Monte_Carlo_simulations_with_hematocrit-dependent_effective_scattering_phase_functions"
+locator = "Section 2.1; Section 3.4 p.034021-7; Figure 6 caption p.034021-8"
+checked_date = "2026-09-30"
+access_note = "Primary article text viewed through an author/publication mirror; publisher full-text endpoint timed out."
+
+[[verification]]
+kind = "explicit_user_clarification"
+locator = "Latest Janus-PA provenance cleanup request"
+scope = "Manual digitization from Figure 6 and mm^-1 scattering units confirmed; exact CSV-to-curve identity explicitly left unresolved."

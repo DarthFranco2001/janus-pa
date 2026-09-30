@@ -1,0 +1,52 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "jacques_2013_tissue_composition"
+title = "Jacques Table 3 tissue composition"
+audit_date = "2026-09-30"
+summary = "A composition view of the parent compilation, with 47 source records and shared originals."
+evidence_basis = "Primary publication and/or distributor checked on 2026-09-30; individual evidence records distinguish user accounts and model choices."
+evidence_limit = "Scientific checks do not establish redistribution permission. Earlier conversations are not independent evidence."
+caveats = ["Source species and reference labels are retained; Human is the source legend default only.", "Hemoglobin concentration and blood fraction are related representations; do not add them as separate contributions.", "The source uses reference blood hemoglobin of 150 g/L. A blood fraction of one means 100%, not 1%.", "Water and fat are not renormalized.", "The original melanosome surface-volume wording is retained in shared raw CSV/MAT/HTML; no additional conversion is implemented."]
+unresolved = ["Primary per-record conditions and full bibliographic disambiguation remain limited by the compilation.", "The melanosome surface-volume convention is not sufficiently verified for an extra conversion."]
+files = []
+
+[[references]]
+id = "jacques_2013"
+role = "secondary_compilation"
+citation = "S. L. Jacques. Optical properties of biological tissues: a review. Physics in Medicine & Biology 58, R37–R61 (2013)."
+doi = "10.1088/0031-9155/58/11/R37"
+canonical_url = "https://omlc.org/news/dec14/Jacques_PMB2013/index.html"
+publisher = "IOP Publishing"
+distributor = "OMLC"
+
+[[datasets]]
+id = "table3_tissue_composition"
+file_id = "table3_mat"
+property = "tissue_composition"
+original_units = "HGb: micromol/L; B,S,W,F,M: percent"
+sample_count = 47
+data_status = ["compiled"]
+publish_extracted_data_now = false
+extracted_data_redistribution_status = "uncertain"
+primary_reference_id = "jacques_2013"
+file_source_id = "jacques_2013_tissue_review"
+locator = "Table 3; MAT tissue fields ref, HGb, B, S, W, F, M"
+curated_repository_path = "data/tissue_composition/curated/jacques_2013_tissue_composition/table3_tissue_composition.csv"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Source-preserving extraction and explicit unit conversion, including published parameters and statistics."
+derived_semantics = "Historical model assumptions and validation artifacts, recorded separately."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Local private layers maintained with scripts/data_catalog.py; no simulation changes."
+
+[[relationships]]
+source_id = "jacques_2013_tissue_review"
+relation = "parent_source"
+metadata_path = "data/optical_properties/sources/jacques_2013_tissue_review/metadata.toml"

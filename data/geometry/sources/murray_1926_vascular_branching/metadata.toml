@@ -1,0 +1,55 @@
+# Authored provenance only. Numeric datasets and original files remain private.
+schema_version = 1
+source_id = "murray_1926_vascular_branching"
+title = "Murray vascular branching motivation"
+audit_date = "2026-09-30"
+summary = "Minimum-work branching motivation for candidate radii; no hemodynamic solver is implied."
+evidence_basis = "Primary publication and/or distributor checked on 2026-09-30; individual evidence records distinguish user accounts and model choices."
+evidence_limit = "Scientific checks do not establish redistribution permission. Earlier conversations are not independent evidence."
+caveats = ["This provenance does not establish flow, pressure, optimality, or hemodynamic validation of the phantom."]
+unresolved = ["The publisher bibliography was verified; no page-specific quotation of the original derivation is asserted."]
+files = []
+datasets = []
+
+[[references]]
+id = "murray_1926"
+role = "primary_publication"
+citation = "C. D. Murray. The Physiological Principle of Minimum Work: I. The Vascular System and the Cost of Blood Volume. Proceedings of the National Academy of Sciences 12(3), 207–214 (1926)."
+doi = "10.1073/pnas.12.3.207"
+canonical_url = "https://www.pnas.org/doi/10.1073/pnas.12.3.207"
+publisher = "National Academy of Sciences"
+
+[documentation]
+publish_now = true
+scope = "Authored provenance only; no copied articles, figures or numerical tables."
+
+[processing_policy]
+raw_is_immutable = true
+curated_semantics = "Source-preserving extraction and explicit unit conversion, including published parameters and statistics."
+derived_semantics = "Historical model assumptions and validation artifacts, recorded separately."
+extrapolation_default = "forbidden"
+unit_conversion_requires_record = true
+model_assumptions_require_record = true
+implementation_status = "Local private layers maintained with scripts/data_catalog.py; no simulation changes."
+
+[user_account]
+repository_path = "data/optical_properties/raw/recovery_package/work_update_janus_pa_data.md"
+sha256 = "90346e0373d2d10007d84424e6555c0a1feb1be5344ec1b95947f8cddd17384a"
+kind = "explicit_user_account"
+scope = "Historical attribution and digitization account, not independent publication evidence."
+
+[[verification]]
+kind = "primary_publisher_record"
+url = "https://www.pnas.org/doi/10.1073/pnas.12.3.207"
+locator = "Title, author, volume, issue, pages and DOI"
+checked_date = "2026-09-30"
+
+[[verification]]
+kind = "repository_code_inspection"
+repository_path = "src/janus_pa/phantoms/vascular_tumor_gcau_v1/geometry/vessel.py"
+scope = "Candidate child radii use the exponent; small candidates can be discarded without resizing surviving siblings."
+
+[model_application]
+relation = "r_parent**3 = r_child_1**3 + r_child_2**3"
+scope = "Motivation for candidate radii before pruning; the retained tree need not satisfy the full relation after pruning."
+historical_reference_attribution = "Explicit user account of the original design; code inspection verifies current application, not original citation history."

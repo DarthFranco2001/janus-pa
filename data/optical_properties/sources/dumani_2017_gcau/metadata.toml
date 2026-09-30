@@ -1,14 +1,15 @@
-# Janus-PA provenance only. File-level publication flags do not authorize data publication.
+# Authored provenance only. Numeric datasets and original files remain private.
 schema_version = 1
 source_id = "dumani_2017_gcau"
 title = "Dumani GC-AuNP photoacoustic spectrum"
 audit_date = "2026-09-29"
 summary = "A private workbook containing a photoacoustic average and its normalized spectral shape, attributed to Diego Dumani and associated with the 2017 GC-AuNP publication."
 evidence_basis = "Attached audit text from Estado inicial del repositorio, dated 2026-09-29; recovered package filenames and SHA-256 verified in memory during preparation."
-evidence_limit = "Scientific and rights conclusions are carried forward from the audit. This record does not claim a new full-text or licensing review."
+evidence_limit = "Original rights audit retained. New scientific checks are identified in verification records; they do not supply new redistribution permission."
 recovered_package = "espectros_recuperados.zip"
 caveats = ["PA Average has no stated unit. A normalized PA spectrum is not an absolute molar extinction spectrum.", "The internal workbook author does not prove that the file is an IEEE supplement or that these rows belong to a particular experiment in the publication.", "The historical effective scaling epsilon_GC_AuNP_eff(680 nm) = epsilon_Hb(680 nm) is a model transformation, not measured absolute nanoparticle extinction.", "An absorption-only nanoparticle contribution or unchanged tissue scattering would require an explicit model assumption; the workbook does not establish either.", "include_original_in_git = no is the current exclusion decision; redistribution_status = uncertain records unresolved permission rather than a proven legal prohibition."]
 unresolved = ["Obtain authorization identifying the workbook version and whether the full workbook or only columns H–J may be shared.", "Verify provenance and connection to the published experiment.", "Establish signal units, averaging method, concentration, aggregation/internalization state, fluence, geometry and calibration.", "Do not infer absolute extinction or nanoparticle concentration without independent calibration."]
+catalog_updated_date = "2026-09-30"
 
 [[references]]
 id = "dumani_2017"
@@ -45,6 +46,7 @@ format = "XLSX"
 distributor = "Private supply; exact acquisition channel unknown"
 internal_author = "Dumani, Diego S"
 published_supplement_status = "unverified"
+repository_raw_path = "data/optical_properties/raw/dumani_2017_gcau/Spectra.xlsx"
 
 [[datasets]]
 id = "gcau_pa_average"
@@ -107,4 +109,4 @@ derived_semantics = "Local interpolation, extrapolation, fitting, normalization 
 extrapolation_default = "forbidden"
 unit_conversion_requires_record = true
 model_assumptions_require_record = true
-implementation_status = "Documentation only; no importer, curated data or derived data created."
+implementation_status = "Private source copies, curated tables and historical derived artifacts exist locally. scripts/data_catalog.py maintains this catalog extension and validates it."

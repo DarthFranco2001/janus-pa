@@ -2,53 +2,42 @@
 
 The original, unrounded OMLC spectrum for purified oil from pig lard, associated with the 2004 OSA meeting paper.
 
-This record carries forward the September 29, 2026 audit. Recovered package filenames and hashes were checked without extracting source files into the repository. See [metadata.toml](metadata.toml) for machine-readable fields and the [source policy](../README.md) for field semantics.
+[Machine-readable provenance](metadata.toml)
 
-## References and acquisition
+## Evidence and use
 
-- **experimental_publication**: R. L. P. van Veen, H. J. C. M. Sterenborg, A. Pifferi, A. Torricelli and R. Cubeddu. Determination of VIS-NIR absorption coefficients of mammalian fat, with time- and spatially resolved diffuse reflectance and transmission spectroscopy. Biomedical Topical Meeting, OSA Technical Digest, SF4 (2004). [Canonical source](https://doi.org/10.1364/BIO.2004.SF4). DOI: `10.1364/BIO.2004.SF4`. Publisher: Optical Society of America (now Optica Publishing Group). Distributor: unknown.
-- **dataset_distribution**: OMLC mammalian fat absorption: methods and original data download. [Canonical source](https://omlc.org/spectra/fat/). DOI: `unknown`. Publisher: OMLC. Distributor: OMLC.
+- [primary publication](https://omlc.org/spectra/fat/vanveen04.pdf): Results, p.2 and Figure 1: scattering-corrected absorption of purified pig-lard oil, averaged over 37 and 60 degrees C.
+- [distributor documentation](https://omlc.org/spectra/fat/): Spectrum description and original-data download link.
 
-## Recovered files and rights
-
-The source files below are identified for local acquisition and verification; they are not included here. A hash identifies recovered bytes and provides no license grant.
-
-### `van_veen_fat_absorption_original.txt`
-
-- Package member: `espectros_recuperados/originales/van_veen_fat_absorption_original.txt`.
-- Role: `recovered_source_file`; format: text.
-- SHA-256: `e0e03afb074b0b845466cccc8f23e04c789b8a70cff5b3cb9c51217fd33f23ce` (20507 bytes).
-- Acquisition URL: [Source file](https://omlc.org/spectra/fat/fat.orig.txt).
-- Acquisition date: unknown. Package-reported capture date: `2026-09-27`.
-- `redistribution_status = "uncertain"`; `include_original_in_git = "uncertain"`; `publish_now = false`.
-- License identifier, permission reference and file-specific rights holder: unknown. Extracted-data redistribution status: uncertain.
-
-No explicit TXT redistribution license was located. OSA copyright on the proceedings paper does not determine who can authorize redistribution of this separate TXT.
-
-## Datasets, units and conditions
-
-### `fat_absorption`
-
-- Material/tissue: Purified oil from pig lard.
-- Property: `absorption_coefficient`; original units: `m^-1`.
-- Recovered coverage: 428.905–1097.92 nm; records: 1023.
-- Locator: `Numeric wavelength and absorption columns in TXT`.
-- Data status: measured, processed; digitized: `false`; derived: `true`.
-- Conditions (partially_verified): Purified mammalian fat; transmission at 37, 60 and 80 degrees Celsius and reflectance measurements are described. Scattering correction is included in the presented spectrum.
-
-Measured spectrum processed with scattering correction; exact temperature or combination represented by recovered rows is unknown.
-
-## Source-specific caveats
+## Interpretation
 
 - This is fat.orig.txt, not the rounded whole-nanometer OMLC variant.
 - The material is not directly measured human breast adipose tissue; assigning it to that tissue is a model assumption.
 - Do not treat all 1023 rows as belonging to a single verified temperature.
+- The published Figure 1 averages 37 and 60 degrees C. The exact original TXT is not explicitly tied to that average by a file-specific temperature statement.
 
-## Unresolved verification
+## Remaining limitations
 
-- Verify the temperature or measurement combination represented by the recovered spectrum.
+- Confirm the exact measurement/temperature combination behind this unrounded downloadable TXT; the published figure average alone does not establish file identity.
 - Resolve TXT rights separately from proceedings-paper rights and numerical-spectrum rights.
 
-## Processing boundary
+## References
 
-Preserve locally acquired source bytes. Extraction and documented unit conversions belong in future local `curated/` outputs; normalization, interpolation, extrapolation, fitting and model assumptions belong in future local `derived/` outputs. Record each transformation and its source. Extrapolation is forbidden by default and must be an explicit model decision. These directories and processing code are not created by this provenance layer.
+- [R. L. P. van Veen, H. J. C. M. Sterenborg, A. Pifferi, A. Torricelli and R. Cubeddu. Determination of VIS-NIR absorption coefficients of mammalian fat, with time- and spatially resolved diffuse reflectance and transmission spectroscopy. Biomedical Topical Meeting, OSA Technical Digest, SF4 (2004).](https://doi.org/10.1364/BIO.2004.SF4) DOI: `10.1364/BIO.2004.SF4`.
+- [OMLC mammalian fat absorption: methods and original data download.](https://omlc.org/spectra/fat/) DOI: `unknown`.
+
+## Local files and acquisition
+
+Exact SHA-256 identities, byte counts, shared storage paths and file-specific rights decisions are in [metadata.toml](metadata.toml).
+
+- `fat_txt`: `van_veen_fat_absorption_original.txt`. [Distributor](https://omlc.org/spectra/fat/fat.orig.txt). Current publication flag: false.
+
+## Dataset mapping
+
+| Dataset ID | Source units | Records | Source locator |
+| --- | --- | ---: | --- |
+| fat_absorption | m^-1 | 1023 | Numeric wavelength and absorption columns in TXT |
+
+## Publication boundary
+
+Originals, extracted tables and numerical model artifacts stay in ignored local layers. Authored provenance can be versioned. Scientific verification does not change the earlier rights decision; uncertain permission does not mean a proven prohibition.
